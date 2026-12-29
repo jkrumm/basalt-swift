@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/jkrumm/software-factory/master/schema/project.schema.json
+# How the factory ships this project (software-factory docs/project.md).
+apiVersion: factory/v2
+name: basalt-swift
+deploy:
+  mode: none # a package: apps pin it by commit, a merge deploys nothing
+ship:
+  - { via: push }
+lanes:
+  apple: 2 # rows code side by side while every Apple build queues on the one shared Apple slot
+signals:
+  github:
+    author: jkrumm # the owner's new issues come in
+    since: 2026-12-29T00:00:00Z
