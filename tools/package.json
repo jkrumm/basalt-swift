@@ -1,0 +1,14 @@
+{
+  "name": "basalt-swift-tools",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.5.0",
+  "description": "Writes the Swift tokens from basalt-ui's DTCG export.",
+  "scripts": {
+    "export": "basalt-ui tokens:css --format dtcg --out dtcg"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "basalt-ui": "3.78.0"
+  }
+}

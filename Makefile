@@ -1,0 +1,47 @@
+.DEFAULT_GOAL := help
+SWIFT_FILES := Package.swift Sources Tests
+# SwiftPM starts one compiler per core; four keep a cold build near 2 GiB on a shared host.
+SWIFT_JOBS ?= 4
+
+# On a host with the factory a heavy step waits for one of its slots (--mac: it needs macOS); elsewhere it runs bare.
+slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --mac --name "basalt-swift $(1)" --,)
+
+.PHONY: help check install drift check-tools lint build build-ios test tokens format
+
+help: ## print the targets
+	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+check: drift check-tools lint build build-ios test ## the whole gate, and what CI runs
+
+install:
+	cd tools && bun install --frozen-lockfile
+
+drift: install ## the committed export is the pinned basalt-ui's, and the Swift tokens are what it builds
+	cd tools && bun run export --check
+	cd tools && bun build.ts --check
+
+check-tools: install ## types and tests of the token generator
+	cd tools && bun check --no-script && bun test
+
+lint: ## swift format, every finding is an error
+	swift format lint --strict -r $(SWIFT_FILES)
+
+build: ## compile for the Mac
+	$(call slot,build) swift build -j $(SWIFT_JOBS)
+
+# The tests run on the Mac, so this is the only step that compiles the UIKit side.
+build-ios: ## compile for the iPhone simulator
+	$(call slot,build-ios) swift build -j $(SWIFT_JOBS) --scratch-path .build/ios \
+	  --triple arm64-apple-ios26.0-simulator --sdk "$$(xcrun --sdk iphonesimulator --show-sdk-path)"
+
+# The factory reads the results from FACTORY_JUNIT_DIR, which it sets for the step.
+test: ## run the Swift tests on the Mac
+	$(call slot,test) sh -c 'swift test --parallel -j $(SWIFT_JOBS) \
+	  $${FACTORY_JUNIT_DIR:+--xunit-output "$$FACTORY_JUNIT_DIR/test.xml"}'
+
+tokens: install ## export the pinned basalt-ui's tokens again and rewrite the Swift file
+	cd tools && bun run export
+	cd tools && bun build.ts
+
+format: ## format the Swift files in place
+	swift format --in-place -r $(SWIFT_FILES)
