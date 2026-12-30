@@ -58,6 +58,14 @@ extension Theme.Spacing {
   /// The lowest a notice strip is, the height of a desktop control.
   public static let noticeHeight: CGFloat = 28
 
+  /// Control heights on a desktop; touch takes the chip heights and ``tapTarget``.
+  public static let controlHeightSmall: CGFloat = 22
+  public static let controlHeight: CGFloat = 28
+  public static let controlHeightLarge: CGFloat = 32
+
+  /// Where a text editor puts its first character from its leading edge.
+  public static let editorInset: CGFloat = 5
+
   /// Padding inside a card.
   public static let cardInsetHorizontal = inset
   public static let cardInsetVertical = md

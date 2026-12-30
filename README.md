@@ -1,6 +1,6 @@
 # basalt-swift
 
-basalt-swift is one Swift package that gives an iPhone or Mac app the basalt look: import `BasaltUI` and take colours, type sizes, spacing and glass from `Theme`. It is generated from the tokens of [basalt-ui](https://github.com/jkrumm/basalt-ui) and built on Apple's own controls. It holds the theme, a status label, a notice strip and a sandboxed web island.
+basalt-swift is one Swift package that gives an iPhone or Mac app the basalt look: import `BasaltUI` and take colours, type sizes, spacing and glass from `Theme`. It is generated from the tokens of [basalt-ui](https://github.com/jkrumm/basalt-ui) and built on Apple's own controls. It holds the theme, a set of components and a sandboxed web island.
 
 For your agent: add basalt-swift, `import BasaltUI`, style with `Theme`.
 
@@ -53,6 +53,28 @@ NoticeStrip(.bad, "The server is not reachable", dismiss: { hidden = true }) {
 ```
 
 `.environment(\.basaltDensity, .touch)` overrides the platform's density. `Theme.Motion.selection` with `basaltAnimation(_:value:)` stands still under Reduce Motion.
+
+## Components
+
+BasaltUI ships ready-made components that follow the platform's density, with smaller type and controls on the Mac than on iPhone, and no animation under Reduce Motion.
+
+- **Controls**
+  - `.buttonStyle(.primary)`: the one filled button
+  - `FilterChip`: capsule toggle
+  - `CopyButton`: glass button that confirms the copy
+  - `ComposerField`: unframed multi-line text input
+- **Containers**
+  - `.detailCard()`, with `DetailSectionLabel`
+  - `ChipFlowLayout`: wraps chips
+  - `.floatingBarBackdrop(edge:)`: solid backing for a bar over scrolling content
+  - `ToastBanner`: result of an action, optional Undo
+- **Content**
+  - `LabelChip`: kind of an item
+  - `StatTile`: headline number
+  - `ElapsedTimerText`: running time
+- **Screens**
+  - `WhatsNewView`, `WhatsNewHistoryView`: release notes your app passes in
+  - `ZoomableImageView`: pinch, drag, double-tap, share
 
 ## Web island
 
