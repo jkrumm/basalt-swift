@@ -1,6 +1,6 @@
 # basalt-swift
 
-basalt-swift is one Swift package that gives an iPhone or Mac app the basalt look: import `BasaltUI` and take colours, type sizes, spacing and glass from `Theme`. It is generated from the tokens of [basalt-ui](https://github.com/jkrumm/basalt-ui) and built on Apple's own controls. It holds the theme today; components follow.
+basalt-swift is one Swift package that gives an iPhone or Mac app the basalt look: import `BasaltUI` and take colours, type sizes, spacing and glass from `Theme`. It is generated from the tokens of [basalt-ui](https://github.com/jkrumm/basalt-ui) and built on Apple's own controls. It holds the theme and a sandboxed web island today; components follow.
 
 For your agent: add basalt-swift, `import BasaltUI`, style with `Theme`.
 
@@ -39,6 +39,20 @@ struct SyncCard: View {
   }
 }
 ```
+
+## Web island
+
+`WebIsland` safely shows one web page inside a native view on macOS 26 and iOS 26, as tall as its content. It loads without a network, in a non-persistent store, and only followed web, mail or phone links (plus link schemes you name) leave it. The host sets `data-theme` and `data-contrast` on the page's root element; the page brings its own CSS and takes data through `window.basalt.render(payload)`.
+
+```swift
+let pages = WebIslandConfiguration(bundle: .module) // the folder of .process resources is the bundle's root
+
+WebIslandView(payloadJSON: json) { appearance in
+  WebIsland(page: "chart.html", configuration: pages, appearance: appearance)
+}
+```
+
+To serve your own HTML, write a `WebIslandPageSource`, which gives each page its Content-Security-Policy.
 
 ## Tokens
 

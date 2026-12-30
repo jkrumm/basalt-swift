@@ -13,7 +13,8 @@ let package = Package(
     .target(name: "BasaltUI", resources: [.process("Resources")]),
     // Helpers for an app's own test target; never linked into an app.
     .target(name: "BasaltUITesting", dependencies: ["BasaltUI"]),
-    .testTarget(name: "BasaltUITests", dependencies: ["BasaltUI"]),
+    .testTarget(
+      name: "BasaltUITests", dependencies: ["BasaltUI"], resources: [.copy("Fixtures/WebIsland")]),
   ],
   swiftLanguageModes: [.v6]
 )

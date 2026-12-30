@@ -12,6 +12,9 @@ export is filed on basalt-ui, never worked around here.
 - CI's Xcode is older than a current Mac's: an API newer than its SDK breaks there first.
 - To take a newer basalt-ui, change the pin in `tools/package.json`, run `bun install` there, then `make tokens`, which
   rewrites `tools/dtcg/` and `BasaltTokens.generated.swift`.
+- `Web/` is the one web view. A page comes only from a `WebIslandPageSource` with its policy, the bridge runs in its own
+  content world, and the island knows no payload type: what an app needs goes through root values, bridge scripts and messages.
+  Its page tests run on the Mac only.
 - Views use `Theme`, not `BasaltTokens` or a literal. `Spacing.swift` is written by hand: the export has no such steps.
 - The floors are macOS 15 and iOS 26. Glass goes through `themeGlass` and `themeGlassButton`: `ThemeGlass.swift` is the
   only file that asks for the system version.
