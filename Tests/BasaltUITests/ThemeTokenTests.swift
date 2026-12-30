@@ -26,7 +26,7 @@ struct ThemeTokenTests {
     return 0.2126 * linear(color.red) + 0.7152 * linear(color.green) + 0.0722 * linear(color.blue)
   }
 
-  private static func contrast(_ a: RGBA, _ b: RGBA) -> Double {
+  static func contrast(_ a: RGBA, _ b: RGBA) -> Double {
     let (high, low) = (max(luminance(a), luminance(b)), min(luminance(a), luminance(b)))
     return (high + 0.05) / (low + 0.05)
   }

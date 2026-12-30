@@ -33,6 +33,11 @@ public enum Theme {
     public static let warn = Color(BasaltTokens.Status.warn)
     public static let bad = Color(BasaltTokens.Status.bad)
     public static let neutral = Color(BasaltTokens.Ink.inkMuted)
+
+    /// The fills behind a status: a low alpha of the same colour, under ``Ink/primary`` text.
+    public static let goodTint = Color(BasaltTokens.Status.goodTint)
+    public static let warnTint = Color(BasaltTokens.Status.warnTint)
+    public static let badTint = Color(BasaltTokens.Status.badTint)
   }
 
   public static let divider = Color(BasaltTokens.Line.hairline)

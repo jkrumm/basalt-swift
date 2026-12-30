@@ -36,24 +36,24 @@ extension Theme {
     }
   }
 
-  /// The type scale of a Mac app, in the sizes of Apple's macOS guidelines. macOS has no Dynamic Type, so these are fixed
-  /// point sizes; the roles of ``TextRole`` are the iPhone's and read oversized on a Mac.
+  /// The type scale of a Mac app: each role is one of Apple's system text styles, at the size macOS gives it. The roles
+  /// of ``TextRole`` are the iPhone's and read oversized on a Mac.
   public enum MacTextRole: CaseIterable, Sendable {
-    /// 11 pt: metadata lines, section labels, badges, timestamps.
+    /// Metadata lines, section labels, badges, timestamps.
     case caption
-    /// 13 pt: list rows, body text, form labels, buttons.
+    /// List rows, body text, form labels, buttons.
     case body
-    /// 15 pt: a lead text, an empty state's title.
+    /// A lead text, an empty state's title.
     case lead
-    /// 18 pt: the detail's headline.
+    /// The detail's headline.
     case title
 
-    public var size: CGFloat {
+    public var textStyle: Font.TextStyle {
       switch self {
-      case .caption: 11
-      case .body: 13
-      case .lead: 15
-      case .title: 18
+      case .caption: .subheadline
+      case .body: .body
+      case .lead: .title3
+      case .title: .title2
       }
     }
   }
@@ -79,8 +79,8 @@ extension View {
     modifier(ThemeFontModifier(role: role, weight: weight))
   }
 
-  /// Applies a macOS text role (fixed size, the system font).
+  /// Applies a macOS text role (a system text style, the system font).
   public func macFont(_ role: Theme.MacTextRole, weight: Font.Weight = .regular) -> some View {
-    font(.system(size: role.size, weight: weight))
+    font(.system(role.textStyle, weight: weight))
   }
 }

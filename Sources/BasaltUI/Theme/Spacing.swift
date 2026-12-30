@@ -55,6 +55,9 @@ extension Theme.Spacing {
   /// The drawn height of a record capsule, inside a ``tapTarget`` hit area.
   public static let recordButtonHeight: CGFloat = 36
 
+  /// The lowest a notice strip is, the height of a desktop control.
+  public static let noticeHeight: CGFloat = 28
+
   /// Padding inside a card.
   public static let cardInsetHorizontal = inset
   public static let cardInsetVertical = md

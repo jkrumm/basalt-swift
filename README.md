@@ -1,6 +1,6 @@
 # basalt-swift
 
-basalt-swift is one Swift package that gives an iPhone or Mac app the basalt look: import `BasaltUI` and take colours, type sizes, spacing and glass from `Theme`. It is generated from the tokens of [basalt-ui](https://github.com/jkrumm/basalt-ui) and built on Apple's own controls. It holds the theme and a sandboxed web island today; components follow.
+basalt-swift is one Swift package that gives an iPhone or Mac app the basalt look: import `BasaltUI` and take colours, type sizes, spacing and glass from `Theme`. It is generated from the tokens of [basalt-ui](https://github.com/jkrumm/basalt-ui) and built on Apple's own controls. It holds the theme, a status label, a notice strip and a sandboxed web island.
 
 For your agent: add basalt-swift, `import BasaltUI`, style with `Theme`.
 
@@ -39,6 +39,20 @@ struct SyncCard: View {
   }
 }
 ```
+
+## Status
+
+basalt-swift has two status components that follow the platform. `StatusLabel` shows a status with its symbol; `NoticeStrip` runs across the full width, with actions and an optional Dismiss button. Kinds: `bad`, `warn`, `good`, `neutral`. Empty text draws nothing.
+
+```swift
+StatusLabel(.warn, "Last sync failed")
+
+NoticeStrip(.bad, "The server is not reachable", dismiss: { hidden = true }) {
+  Button("Retry", action: retry)
+}
+```
+
+`.environment(\.basaltDensity, .touch)` overrides the platform's density. `Theme.Motion.selection` with `basaltAnimation(_:value:)` stands still under Reduce Motion.
 
 ## Web island
 
