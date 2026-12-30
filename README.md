@@ -90,6 +90,29 @@ WebIslandView(payloadJSON: json) { appearance in
 
 To serve your own HTML, write a `WebIslandPageSource`, which gives each page its Content-Security-Policy.
 
+## Snapshots
+
+Your app can draw its Mac views to PNG files without showing a window, and the run fails when a picture is empty or cut off. Link `BasaltUITesting` (macOS only) to tests or a separate snapshot build, never the release; `App --ui-snapshot <dir>` writes each listed view as 2x PNGs, light and dark, at normal and smallest width, without taking focus. It exits 1 if any picture failed, otherwise 0 (without the flag, the app starts normally); for one picture, as in a test, use `SnapshotRenderer`: `settle()`, `png()` (throws `SnapshotError`), `close()`.
+
+```swift
+import BasaltUITesting
+
+@main
+enum SnapshotEntry {
+  static func main() {
+    let isSnapshotRun = SnapshotCommand.run { directory in
+      await SnapshotVariants([
+        SnapshotVariant("settings", width: 640, smallestWidth: 460, title: "Settings") { SettingsView() },
+        SnapshotVariant("menu", width: 320, surface: .popover) { MenuView() },
+      ]).write(to: directory)
+    }
+    if !isSnapshotRun { MyApp.main() }
+  }
+}
+```
+
+Glass is approximated: its labels keep their real colour, but the glass shape is missing and the sidebar sits on a flat panel, so check glass in the running app. Web content such as `WebIsland` stays blank.
+
 ## Tokens
 
 `BasaltTokens` holds every raw value for code that needs one outside a view. `make tokens` rewrites the Swift tokens from the basalt-ui version pinned in `tools/package.json`; never edit the generated file by hand. `make check` is the whole gate and fails when the file is stale.

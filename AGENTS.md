@@ -19,5 +19,10 @@ export is filed on basalt-ui, never worked around here.
 - The floors are macOS 15 and iOS 26. Glass goes through `themeGlass` and `themeGlassButton`: `ThemeGlass.swift` is the
   only file that asks for the system version.
 - AppKit hands out no high-contrast appearance by name, so a test can check which value is chosen, not the drawing.
-- `ImageRenderer` draws no system glass: look at glass in a running app.
+- `ImageRenderer` draws no system glass, and a picture from `BasaltUITesting` only approximates it (labels in their color,
+  no glass shape): look at glass in a running app.
+- `Sources/BasaltUITesting/Snapshot*.swift` import neither Testing nor XCTest: an app's snapshot build links them. Private
+  AppKit names stand only in `SnapshotAppKit.swift`, and a missing one must change nothing.
+- A change to the renderer: run `swift test --filter Snapshot`, then look at `.build/snapshots/`. No reference pictures:
+  they match one system version.
 - A string in `Localizable.xcstrings` needs a German translation, or a test fails. Read it with `bundle: #bundle`.

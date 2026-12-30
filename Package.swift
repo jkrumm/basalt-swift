@@ -11,10 +11,11 @@ let package = Package(
   ],
   targets: [
     .target(name: "BasaltUI", resources: [.process("Resources")]),
-    // Helpers for an app's own test target; never linked into an app.
+    // For an app's tests and its snapshot build, never its release. Its snapshot files must not import Testing or XCTest:
+    // the snapshot build links them.
     .target(name: "BasaltUITesting", dependencies: ["BasaltUI"]),
     .testTarget(
-      name: "BasaltUITests", dependencies: ["BasaltUI"], resources: [.copy("Fixtures/WebIsland")]),
+      name: "BasaltUITests", dependencies: ["BasaltUI", "BasaltUITesting"], resources: [.copy("Fixtures/WebIsland")]),
   ],
   swiftLanguageModes: [.v6]
 )
