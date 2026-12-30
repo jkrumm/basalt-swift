@@ -15,9 +15,9 @@ struct LocalizationTests {
     let strings: [String: Entry]
   }
 
-  @Test("Every string of the catalog has a German translation")
-  func germanIsComplete() throws {
-    let path = "../../Sources/BasaltUI/Resources/Localizable.xcstrings"
+  @Test("Every string of a catalog has a German translation", arguments: ["BasaltUI", "BasaltApp"])
+  func germanIsComplete(target: String) throws {
+    let path = "../../Sources/\(target)/Resources/Localizable.xcstrings"
     let url = URL(filePath: path, relativeTo: URL(filePath: #filePath))
     let catalog = try JSONDecoder().decode(Catalog.self, from: Data(contentsOf: url))
     #expect(catalog.sourceLanguage == "en")

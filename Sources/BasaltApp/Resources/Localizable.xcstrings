@@ -1,0 +1,78 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Allow this app in System Settings > General > Login Items." : {
+      "comment" : "Under the switch Launch at login, while macOS waits for the user's approval",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube diese App in Systemeinstellungen > Allgemein > Anmeldeobjekte."
+          }
+        }
+      }
+    },
+    "Keychain error %lld" : {
+      "comment" : "A Keychain failure for which the system has no text, with its number",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlüsselbundfehler %lld"
+          }
+        }
+      }
+    },
+    "Launch at login" : {
+      "comment" : "Switch: start the app when the user logs in",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei der Anmeldung öffnen"
+          }
+        }
+      }
+    },
+    "Launch at login could not be changed: %@" : {
+      "comment" : "The reason is a sentence from macOS",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Bei der Anmeldung öffnen“ konnte nicht geändert werden: %@"
+          }
+        }
+      }
+    },
+    "Open Login Items…" : {
+      "comment" : "Opens that page of System Settings",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anmeldeobjekte öffnen …"
+          }
+        }
+      }
+    },
+    "macOS did not change the login item." : {
+      "comment" : "Switching Launch at login had no effect, and macOS gave no reason",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS hat das Anmeldeobjekt nicht geändert."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

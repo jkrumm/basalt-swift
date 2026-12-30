@@ -76,6 +76,47 @@ BasaltUI ships ready-made components that follow the platform's density, with sm
   - `WhatsNewView`, `WhatsNewHistoryView`: release notes your app passes in
   - `ZoomableImageView`: pinch, drag, double-tap, share
 
+## App parts
+
+BasaltApp, a second product, holds what menu-bar and Mac apps otherwise rewrite around their views.
+
+- **`LoginItemRow`** (Mac only): a "Launch at login" settings switch. It shows what macOS reports, when the user must allow the app in System Settings, and why a change failed. Use `InMemoryLoginItem()` in tests and previews to register nothing.
+- **`WindowCoordinator`** (Mac only): `open(id:)` opens a SwiftUI window in front, even before SwiftUI hands over `openWindow`. The Dock icon shows while a real window is open or minimised, and goes when the last closes.
+- **`KeychainItem`** (Mac and iPhone): saves, reads and deletes one secret text. `read()` returns `nil` only when nothing is saved and throws otherwise, for example when the Keychain is locked.
+
+Updaters and hotkey recorders come from libraries.
+
+```swift
+import BasaltApp
+
+@main struct MenuApp: App {
+  @State private var windows = WindowCoordinator()
+
+  var body: some Scene {
+    MenuBarExtra {
+      Button("Settings") { windows.open(id: "settings") }
+    } label: {
+      MenuLabel(windows: windows)
+    }
+    Window("Settings", id: "settings") {
+      Form { LoginItemRow() }.formStyle(.grouped)
+    }
+  }
+}
+
+struct MenuLabel: View {
+  let windows: WindowCoordinator
+  @Environment(\.openWindow) private var openWindow
+
+  var body: some View {
+    Image(systemName: "star").onAppear { windows.install(openWindow) }
+  }
+}
+
+let token = KeychainItem(service: "com.example.app", account: "token")
+try token.save("secret")
+```
+
 ## Web island
 
 `WebIsland` safely shows one web page inside a native view on macOS 26 and iOS 26, as tall as its content. It loads without a network, in a non-persistent store, and only followed web, mail or phone links (plus link schemes you name) leave it. The host sets `data-theme` and `data-contrast` on the page's root element; the page brings its own CSS and takes data through `window.basalt.render(payload)`.
