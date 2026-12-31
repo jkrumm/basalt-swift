@@ -24,7 +24,7 @@ let package = Package(
     .testTarget(
       name: "BasaltUITests", dependencies: ["BasaltUI", "BasaltUITesting"], resources: [.copy("Fixtures/WebIsland")],
       swiftSettings: strict),
-    .testTarget(name: "BasaltAppTests", dependencies: ["BasaltApp"], swiftSettings: strict),
+    .testTarget(name: "BasaltAppTests", dependencies: ["BasaltApp", "BasaltUITesting"], swiftSettings: strict),
     .testTarget(
       name: "BasaltUITestingTests", dependencies: ["BasaltUITesting", "BasaltUI", "BasaltApp"], swiftSettings: strict),
   ],

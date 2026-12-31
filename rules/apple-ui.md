@@ -39,6 +39,14 @@ library. `HostedView`, which most of them need, and everything that takes one is
 | A document is a real text view (`DocumentText`), so a selection runs across its blocks and find works. | no check |
 | A Mac app comes back where it was left: window, selection and scroll position. | no check |
 
+## Wakeups and requests
+
+| Rule | Check |
+|-|-|
+| An idle hour has a wakeup budget and a test. Wait for the first sleep, then advance. | `ManualClock` |
+| A screen's start has a request budget. | no check: the app's own fake counts them |
+| A change the user sees once writes the observed property once. | `changes(of:during:)` |
+
 ## Pictures
 
 | Rule | Check |

@@ -197,6 +197,8 @@ Glass is approximated: its labels keep their real colour, but the glass shape is
 
 - `GatedWrite` (Mac and iPhone): `secondEditWins` checks two quick edits, `failedEditKeepsInput` a failed save.
 - `visitsDoNotGrow` (Mac and iPhone): after 20 visits, no model stays alive.
+- `ManualClock` (Mac and iPhone): a `Clock` that moves only when the test advances it, and counts the wakeups.
+- `changes(of:during:)` (Mac and iPhone): how often an observed value changed, so how often a view would redraw.
 - `HostedView` (Mac): hosts a view off screen.
 - `focusReturns(in:open:close:)` (Mac): checks that focus comes back.
 - `accessibilityFindings(in:)` (Mac): lists unnamed actionable elements and those under 24 pt.

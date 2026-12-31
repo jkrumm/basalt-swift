@@ -1,6 +1,7 @@
 import Testing
 
 @testable import BasaltApp
+import BasaltUITesting
 
 @MainActor
 struct LatestWriteTests {
@@ -8,7 +9,7 @@ struct LatestWriteTests {
 
   @Test("Three quick edits give two writes, one at a time, and end on the third")
   func quickEdits() async {
-    let gate = GatedWrite<Int>()
+    let gate = HeldWrite<Int>()
     let holder = LatestWrite(0) { try await gate.write($0) }
     holder.set(1)
     #expect(holder.value == 1)
@@ -34,7 +35,7 @@ struct LatestWriteTests {
 
   @Test("A failure returns to the stored value and keeps the input, and retry saves it")
   func failureAndRetry() async {
-    let gate = GatedWrite<String>()
+    let gate = HeldWrite<String>()
     let holder = LatestWrite("old") { try await gate.write($0) }
     holder.set("typed")
     await gate.arrival(1)
@@ -59,7 +60,7 @@ struct LatestWriteTests {
 
   @Test("An older failure stays silent while a newer value waits, and the newer one decides")
   func olderFailure() async {
-    let gate = GatedWrite<Int>()
+    let gate = HeldWrite<Int>()
     let holder = LatestWrite(0) { try await gate.write($0) }
     holder.set(1)
     await gate.arrival(1)
@@ -76,7 +77,7 @@ struct LatestWriteTests {
 
   @Test("After a failed write the old value is written again, since the failed one may have arrived")
   func backAfterFailure() async {
-    let gate = GatedWrite<Int>()
+    let gate = HeldWrite<Int>()
     let holder = LatestWrite(0) { try await gate.write($0) }
     holder.set(1)
     await gate.arrival(1)
@@ -91,7 +92,7 @@ struct LatestWriteTests {
 
   @Test("A value that is already stored is not written")
   func unchanged() async {
-    let gate = GatedWrite<Int>()
+    let gate = HeldWrite<Int>()
     let holder = LatestWrite(0) { try await gate.write($0) }
     holder.set(0)
     #expect(!holder.isSaving)
@@ -107,7 +108,7 @@ struct LatestWriteTests {
 
   @Test("A refresh is taken at rest and ignored while a write runs")
   func lateRefresh() async {
-    let gate = GatedWrite<Int>()
+    let gate = HeldWrite<Int>()
     let holder = LatestWrite(0) { try await gate.write($0) }
     holder.refresh(5)
     #expect(holder.value == 5)
@@ -138,7 +139,7 @@ struct LatestWriteTests {
 
   @Test("A refresh that finds the refused input stored clears the failure, another one keeps it")
   func refreshAfterFailure() async {
-    let gate = GatedWrite<Int>()
+    let gate = HeldWrite<Int>()
     let holder = LatestWrite(0) { try await gate.write($0) }
     holder.set(1)
     await gate.arrival(1)
@@ -152,19 +153,19 @@ struct LatestWriteTests {
   }
 
   @Test("The quiet time starts again with each edit, and one write follows")
-  func quietTime() async {
-    let gate = GatedWrite<Int>()
-    let clock = TestClock()
+  func quietTime() async throws {
+    let gate = HeldWrite<Int>()
+    let clock = ManualClock()
     let holder = LatestWrite(0, quietTime: .seconds(1), clock: clock) { try await gate.write($0) }
     holder.set(1)
-    await clock.sleepers(1)
-    clock.advance(by: .milliseconds(900))
+    try await clock.started(1)
+    await clock.advance(by: .milliseconds(900), patience: .zero)
     holder.set(2)
-    await clock.sleepers(2)
-    clock.advance(by: .milliseconds(900))
-    #expect(clock.isSleeping)
+    try await clock.started(2)
+    await clock.advance(by: .milliseconds(900), patience: .zero)
+    #expect(clock.wakeups == 0)
     #expect(gate.values.isEmpty)
-    clock.advance(by: .milliseconds(100))
+    await clock.advance(by: .milliseconds(100), patience: .zero)
     await gate.arrival(1)
     gate.finish()
     await holder.flush()
@@ -173,12 +174,12 @@ struct LatestWriteTests {
   }
 
   @Test("Flush skips the quiet time and waits for the running and the waiting write")
-  func flush() async {
-    let gate = GatedWrite<Int>()
-    let clock = TestClock()
+  func flush() async throws {
+    let gate = HeldWrite<Int>()
+    let clock = ManualClock()
     let holder = LatestWrite(0, quietTime: .seconds(1), clock: clock) { try await gate.write($0) }
     holder.set(1)
-    await clock.sleepers(1)
+    try await clock.started(1)
     var flushed = false
     let flush = Task {
       await holder.flush()
@@ -199,7 +200,7 @@ struct LatestWriteTests {
 
   @Test("A released holder still writes the last value, and then goes")
   func released() async {
-    let gate = GatedWrite<Int>()
+    let gate = HeldWrite<Int>()
     let (isGone, end) = AsyncStream.makeStream(of: Never.self)
     var holder: LatestWrite<Int>? = holding(ReleaseSignal(end), gate)
     holder?.set(1)
@@ -217,7 +218,7 @@ struct LatestWriteTests {
   }
 
   /// A holder whose release ends the signal's stream.
-  private func holding(_ signal: ReleaseSignal, _ gate: GatedWrite<Int>) -> LatestWrite<Int> {
+  private func holding(_ signal: ReleaseSignal, _ gate: HeldWrite<Int>) -> LatestWrite<Int> {
     LatestWrite(0) { [signal] value in
       _ = signal
       try await gate.write(value)
