@@ -12,7 +12,7 @@ let package = Package(
   ],
   targets: [
     .target(name: "BasaltUI", resources: [.process("Resources")]),
-    // What an app does around its views: login item, windows and Dock icon, Keychain.
+    // What an app does around its views: login item, windows and Dock icon, Keychain, saving a value.
     .target(name: "BasaltApp", dependencies: ["BasaltUI"], resources: [.process("Resources")]),
     // For an app's tests and its snapshot build, never its release. Its snapshot files must not import Testing or XCTest:
     // the snapshot build links them.

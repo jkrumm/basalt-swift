@@ -83,6 +83,7 @@ BasaltApp, a second product, holds what menu-bar and Mac apps otherwise rewrite 
 - **`LoginItemRow`** (Mac only): a "Launch at login" settings switch. It shows what macOS reports, when the user must allow the app in System Settings, and why a change failed. Use `InMemoryLoginItem()` in tests and previews to register nothing.
 - **`WindowCoordinator`** (Mac only): `open(id:)` opens a SwiftUI window in front, even before SwiftUI hands over `openWindow`. The Dock icon shows while a real window is open or minimised, and goes when the last closes.
 - **`KeychainItem`** (Mac and iPhone): saves, reads and deletes one secret text. `read()` returns `nil` only when nothing is saved and throws otherwise, for example when the Keychain is locked.
+- **`LatestWrite`** (Mac and iPhone): saves one value that a view edits. `set(_:)` shows the value at once; one write runs at a time, and edits made meanwhile collapse to the newest, which is written next. When a save fails, `value` goes back to what is stored, `failure` keeps the refused input, and `retry()` saves it again. `refresh(_:)` takes a value read from outside, ignored while a write runs or waits. Before a window closes or the app quits, `flush()` waits until everything is saved or refused. An optional `quietTime` waits for a pause in the edits.
 
 Updaters and hotkey recorders come from libraries.
 
@@ -115,6 +116,27 @@ struct MenuLabel: View {
 
 let token = KeychainItem(service: "com.example.app", account: "token")
 try token.save("secret")
+```
+
+A stepper that saves:
+
+```swift
+struct SpeedRow: View {
+  @State private var speed: LatestWrite<Int>
+
+  init(stored: Int, save: @escaping @Sendable (Int) async throws -> Void) {
+    _speed = State(initialValue: LatestWrite(stored, quietTime: .milliseconds(500), write: save))
+  }
+
+  var body: some View {
+    Stepper("Speed: \(speed.value)", value: Binding(get: { speed.value }, set: { speed.set($0) }))
+    if let failure = speed.failure {
+      NoticeStrip(.bad, "\(failure.refused) was not saved") {
+        Button("Retry") { speed.retry() }
+      }
+    }
+  }
+}
 ```
 
 ## Web island
