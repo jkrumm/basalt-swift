@@ -12,6 +12,8 @@ import Synchronization
 ///
 /// Code that starts its loop in a task has not slept yet when `start()` returns. Advanced at once, the clock would find
 /// nobody and count nothing.
+///
+/// Its waits are limits in real time, so run its suite alone: beside suites that hold the main actor it counts short.
 public final class ManualClock: Clock {
   public struct Instant: InstantProtocol {
     /// The time since the clock was made.
