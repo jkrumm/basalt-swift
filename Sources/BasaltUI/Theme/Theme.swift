@@ -38,6 +38,7 @@ public enum Theme {
     public static let goodTint = Color(BasaltTokens.Status.goodTint)
     public static let warnTint = Color(BasaltTokens.Status.warnTint)
     public static let badTint = Color(BasaltTokens.Status.badTint)
+    public static let neutralTint = Color(BasaltTokens.Status.neutralTint)
   }
 
   public static let divider = Color(BasaltTokens.Line.hairline)

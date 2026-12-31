@@ -35,7 +35,7 @@ public enum StatusKind: CaseIterable, Sendable {
     case .bad: Theme.Status.badTint
     case .warn: Theme.Status.warnTint
     case .good: Theme.Status.goodTint
-    case .neutral: Color.primary.opacity(0.06)
+    case .neutral: Theme.Status.neutralTint
     }
   }
 
