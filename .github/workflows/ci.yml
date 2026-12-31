@@ -30,6 +30,9 @@ jobs:
           bun-version-file: tools/package.json
       - run: bun install --frozen-lockfile
         working-directory: tools
+      # This test runs the Makefile check printed in README.md, so a change of prose alone can break it.
+      - run: bun test adopt
+        working-directory: tools
       - id: select
         env:
           GH_TOKEN: ${{ github.token }}
