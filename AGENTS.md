@@ -12,6 +12,7 @@ export is filed on basalt-ui, never worked around here.
 - `make lint` runs swift format, the pinned SwiftLint and `basalt-swift-standard check`; `.swiftlint.base.yml` and
   `.swift-format` come from `basalt-config` (`basalt-swift-standard write`), so paths and exceptions go into `.swiftlint.yml`.
 - A lint excuse is one line with its reason: `// swiftlint:disable:next <rule> - <reason>`.
+- A test that watches frames or keyboard focus, or waits with a limit, goes into `TIMED_TESTS` (Makefile): it runs alone.
 - CI's Xcode is older than a current Mac's: an API newer than its SDK breaks there first.
 - To take a newer basalt-ui, change the pin in `tools/package.json`, run `bun install` there, then `make tokens`, which
   rewrites `tools/dtcg/` and `BasaltTokens.generated.swift`.

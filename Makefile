@@ -38,10 +38,15 @@ build-ios: ## compile for the iPhone simulator
 	$(call slot,build-ios) swift build -j $(SWIFT_JOBS) --scratch-path .build/ios \
 	  --triple arm64-apple-ios26.0-simulator --sdk "$$(xcrun --sdk iphonesimulator --show-sdk-path)"
 
+# These watch frames, keyboard focus or a wait with a limit, so beside the other suites' windows they fail at random.
+TIMED_TESTS := MotionProbeTests|FocusReturnsTests|GatedWriteTests
+
 # The factory reads the results from FACTORY_JUNIT_DIR, which it sets for the step.
 test: ## run the Swift tests on the Mac
-	$(call slot,test) sh -c 'swift test --parallel -j $(SWIFT_JOBS) \
-	  $${FACTORY_JUNIT_DIR:+--xunit-output "$$FACTORY_JUNIT_DIR/test.xml"}'
+	$(call slot,test) sh -c 'swift test --parallel -j $(SWIFT_JOBS) --skip "$(TIMED_TESTS)" \
+	  $${FACTORY_JUNIT_DIR:+--xunit-output "$$FACTORY_JUNIT_DIR/test.xml"} \
+	  && swift test --no-parallel -j $(SWIFT_JOBS) --filter "$(TIMED_TESTS)" \
+	  $${FACTORY_JUNIT_DIR:+--xunit-output "$$FACTORY_JUNIT_DIR/test-timed.xml"}'
 
 tokens: install ## export the pinned basalt-ui's tokens again and rewrite the Swift file
 	cd tools && bun run export
