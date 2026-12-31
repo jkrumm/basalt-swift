@@ -1,5 +1,5 @@
 // GENERATED FILE. DO NOT EDIT: `make tokens` writes it, `make check` fails when it is stale.
-// Source: basalt-ui 3.78.0 — `basalt-ui tokens:css --format dtcg`
+// Source: basalt-ui 3.88.0 — `basalt-ui tokens:css --format dtcg`
 // swift-format-ignore-file
 
 /// The basalt-ui tokens. One rem is 16 points; colors are sRGB in light, dark and both with increased contrast.
@@ -38,6 +38,7 @@ public enum BasaltTokens {
     public static let warnTint = ColorPair(light: RGBA(hex: 0x875600, alpha: 0.12), dark: RGBA(hex: 0xF3B148, alpha: 0.16), lightContrast: RGBA(hex: 0x633700, alpha: 0.12), darkContrast: RGBA(hex: 0xFFD7A1, alpha: 0.08))
     public static let badTint = ColorPair(light: RGBA(hex: 0xAA3636, alpha: 0.12), dark: RGBA(hex: 0xFFA59C, alpha: 0.16), lightContrast: RGBA(hex: 0x830C19, alpha: 0.12), darkContrast: RGBA(hex: 0xFFD3CD, alpha: 0.08))
     public static let infoTint = ColorPair(light: RGBA(hex: 0x2C6192, alpha: 0.12), dark: RGBA(hex: 0xA2C3F0, alpha: 0.16), lightContrast: RGBA(hex: 0x004472, alpha: 0.12), darkContrast: RGBA(hex: 0xC7DFFF, alpha: 0.08))
+    public static let neutralTint = ColorPair(light: RGBA(hex: 0x262629, alpha: 0.075), dark: RGBA(hex: 0xE5E5E9, alpha: 0.09), lightContrast: RGBA(hex: 0x262629, alpha: 0.075), darkContrast: RGBA(hex: 0xE5E5E9, alpha: 0.09))
   }
 
   public enum Viz {
