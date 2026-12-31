@@ -10,6 +10,7 @@
   @Suite(.serialized)
   struct WebIslandScrollTests {
     @available(macOS 26, *)
+    @MainActor
     private struct Rig {
       let window: NSWindow
       let marker: WebIslandScrollMarker

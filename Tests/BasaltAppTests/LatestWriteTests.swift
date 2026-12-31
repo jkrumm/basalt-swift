@@ -205,14 +205,15 @@ struct LatestWriteTests {
     holder?.set(1)
     await gate.arrival(1)
     holder?.set(2)
-    weak var released = holder
+    // The capture list takes the object now; a `weak var` is a warning on a newer compiler, `weak let` too new for CI's.
+    let isReleased = { [weak holder] in holder == nil }
     holder = nil
     gate.finish()
     await gate.arrival(2)
     #expect(gate.values == [1, 2])
     gate.finish()
     for await _ in isGone {}
-    #expect(released == nil)
+    #expect(isReleased())
   }
 
   /// A holder whose release ends the signal's stream.

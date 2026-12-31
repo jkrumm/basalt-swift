@@ -18,6 +18,7 @@ private struct BasaltAnimationModifier<Value: Equatable>: ViewModifier {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   func body(content: Content) -> some View {
+    // swiftlint:disable:next raw_animation - this is what basaltAnimation is made of
     content.animation(Theme.Motion.resolved(animation, reduceMotion: reduceMotion), value: value)
   }
 }

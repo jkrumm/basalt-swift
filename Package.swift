@@ -1,6 +1,9 @@
 // swift-tools-version: 6.2
 import PackageDescription
 
+// SwiftPM drops this for an app that depends on the package, so a newer compiler's warning stops only work here.
+let strict: [SwiftSetting] = [.treatAllWarnings(as: .error)]
+
 let package = Package(
   name: "basalt-swift",
   defaultLocalization: "en",
@@ -11,16 +14,19 @@ let package = Package(
     .library(name: "BasaltUITesting", targets: ["BasaltUITesting"]),
   ],
   targets: [
-    .target(name: "BasaltUI", resources: [.process("Resources")]),
+    .target(name: "BasaltUI", resources: [.process("Resources")], swiftSettings: strict),
     // What an app does around its views: login item, windows and Dock icon, Keychain, saving a value.
-    .target(name: "BasaltApp", dependencies: ["BasaltUI"], resources: [.process("Resources")]),
+    .target(
+      name: "BasaltApp", dependencies: ["BasaltUI"], resources: [.process("Resources")], swiftSettings: strict),
     // For an app's tests and its snapshot build, never its release. Its snapshot files must not import Testing or XCTest:
     // the snapshot build links them.
-    .target(name: "BasaltUITesting", dependencies: ["BasaltUI"]),
+    .target(name: "BasaltUITesting", dependencies: ["BasaltUI"], swiftSettings: strict),
     .testTarget(
-      name: "BasaltUITests", dependencies: ["BasaltUI", "BasaltUITesting"], resources: [.copy("Fixtures/WebIsland")]),
-    .testTarget(name: "BasaltAppTests", dependencies: ["BasaltApp"]),
-    .testTarget(name: "BasaltUITestingTests", dependencies: ["BasaltUITesting", "BasaltUI", "BasaltApp"]),
+      name: "BasaltUITests", dependencies: ["BasaltUI", "BasaltUITesting"], resources: [.copy("Fixtures/WebIsland")],
+      swiftSettings: strict),
+    .testTarget(name: "BasaltAppTests", dependencies: ["BasaltApp"], swiftSettings: strict),
+    .testTarget(
+      name: "BasaltUITestingTests", dependencies: ["BasaltUITesting", "BasaltUI", "BasaltApp"], swiftSettings: strict),
   ],
   swiftLanguageModes: [.v6]
 )

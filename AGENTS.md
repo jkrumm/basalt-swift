@@ -9,6 +9,9 @@ export is filed on basalt-ui, never worked around here.
 - Conventional commits with an empty scope, straight to `master`.
 - `make check` is the gate and what CI runs. The tests run on the Mac only, so its `build-ios` step is the one that compiles
   the UIKit side.
+- `make lint` runs swift format, the pinned SwiftLint and `basalt-swift-standard check`; `.swiftlint.base.yml` and
+  `.swift-format` come from `basalt-config` (`basalt-swift-standard write`), so paths and exceptions go into `.swiftlint.yml`.
+- A lint excuse is one line with its reason: `// swiftlint:disable:next <rule> - <reason>`.
 - CI's Xcode is older than a current Mac's: an API newer than its SDK breaks there first.
 - To take a newer basalt-ui, change the pin in `tools/package.json`, run `bun install` there, then `make tokens`, which
   rewrites `tools/dtcg/` and `BasaltTokens.generated.swift`.

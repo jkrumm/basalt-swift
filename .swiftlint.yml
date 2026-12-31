@@ -1,0 +1,14 @@
+# The base is basalt-config's (basalt-swift-standard); only this repo's paths are here.
+parent_config: .swiftlint.base.yml
+
+included:
+  - Sources
+  - Tests
+  - Package.swift
+
+excluded:
+  - Sources/BasaltUI/Theme/BasaltTokens.generated.swift
+
+# Identifiers, coordinates, deltas and the spacing steps, which are public API: short because the domain names them so.
+identifier_name:
+  excluded: [id, x, y, x1, y1, x2, y2, dx, dy, xs, sm, md, lg, xl]

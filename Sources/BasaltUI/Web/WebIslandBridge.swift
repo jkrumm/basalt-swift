@@ -10,10 +10,11 @@ public struct WebIslandMessage: Sendable, Equatable {
   init?(body: Any) {
     guard let object = body as? [String: Any], let type = object["type"] as? String,
       JSONSerialization.isValidJSONObject(object),
-      let data = try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])
+      let data = try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys]),
+      let text = String(bytes: data, encoding: .utf8)
     else { return nil }
     self.type = type
-    json = String(decoding: data, as: UTF8.self)
+    json = text
   }
 }
 
@@ -86,6 +87,6 @@ enum WebIslandBridgeScript {
 
   private static func literal(_ text: String) -> String {
     let data = try? JSONSerialization.data(withJSONObject: text, options: [.fragmentsAllowed])
-    return data.map { String(decoding: $0, as: UTF8.self) } ?? "\"\""
+    return data.flatMap { String(bytes: $0, encoding: .utf8) } ?? "\"\""
   }
 }

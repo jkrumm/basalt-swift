@@ -20,14 +20,15 @@ enum ColorSet: String, CaseIterable, Sendable {
 struct ThemeTokenTests {
   /// WCAG 2.x relative luminance of an opaque sRGB color.
   private static func luminance(_ color: RGBA) -> Double {
-    func linear(_ c: Double) -> Double {
-      c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
+    func linear(_ channel: Double) -> Double {
+      channel <= 0.04045 ? channel / 12.92 : pow((channel + 0.055) / 1.055, 2.4)
     }
     return 0.2126 * linear(color.red) + 0.7152 * linear(color.green) + 0.0722 * linear(color.blue)
   }
 
-  static func contrast(_ a: RGBA, _ b: RGBA) -> Double {
-    let (high, low) = (max(luminance(a), luminance(b)), min(luminance(a), luminance(b)))
+  static func contrast(_ first: RGBA, _ second: RGBA) -> Double {
+    let (one, other) = (luminance(first), luminance(second))
+    let (high, low) = (max(one, other), min(one, other))
     return (high + 0.05) / (low + 0.05)
   }
 

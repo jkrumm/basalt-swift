@@ -25,8 +25,10 @@
       let dot = Circle().frame(width: 20, height: 20).offset(x: position).motionProbe(probe, value: position)
       switch motion {
       case .basalt: dot.basaltAnimation(Theme.Motion.selection, value: state.isOn)
+      // swiftlint:disable:next raw_animation - the broken view the probe must catch
       case .ignoresTheSetting: dot.animation(Theme.Motion.selection, value: state.isOn)
       // Animates forward and snaps back.
+      // swiftlint:disable:next raw_animation - the broken view the probe must catch
       case .snapsBack: dot.animation(state.isOn ? .linear(duration: 1) : nil, value: state.isOn)
       }
     }

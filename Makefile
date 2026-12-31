@@ -1,5 +1,7 @@
 .DEFAULT_GOAL := help
 SWIFT_FILES := Package.swift Sources Tests
+# basalt-config's lint base, its check and the pinned SwiftLint.
+SWIFT_STANDARD := bun tools/node_modules/basalt-config/src/swift/cli.ts
 # SwiftPM starts one compiler per core; four keep a cold build near 2 GiB on a shared host.
 SWIFT_JOBS ?= 4
 
@@ -23,8 +25,10 @@ drift: install ## the committed export is the pinned basalt-ui's, and the Swift 
 check-tools: install ## types and tests of the token generator
 	cd tools && bun check --no-script && bun test
 
-lint: ## swift format, every finding is an error
+lint: install ## swift format, SwiftLint and the shared standard, every finding is an error
 	swift format lint --strict -r $(SWIFT_FILES)
+	"$$($(SWIFT_STANDARD) tool swiftlint)" lint --strict --no-cache --quiet
+	$(SWIFT_STANDARD) check
 
 build: ## compile for the Mac
 	$(call slot,build) swift build -j $(SWIFT_JOBS)

@@ -157,6 +157,7 @@ extension Theme.MacTextRole {
 #endif
 
 extension PlatformFont.TextStyle {
+  // swiftlint:disable:next cyclomatic_complexity - one case per text style of the system, no branching logic
   fileprivate init(_ style: Font.TextStyle) {
     self =
       switch style {
