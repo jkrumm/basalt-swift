@@ -204,6 +204,26 @@ Glass is approximated: its labels keep their real colour, but the glass shape is
 
 [rules/apple-ui.md](rules/apple-ui.md) lists the rules your app can copy, each with its check or "no check".
 
+## Updating an app
+
+To move your app to a new basalt-swift version and get the matching agent rules, run `tools/adopt.ts` in a basalt-swift checkout:
+
+```sh
+bun tools/adopt.ts ../my-app                  # the head of origin/master, fetched first
+bun tools/adopt.ts ../my-app --rev <commit>   # another commit of origin/master
+bun tools/adopt.ts ../my-app --check          # change nothing, exit 1 when pins and rules disagree
+```
+
+It sets the revision in every tracked `project.yml` and `Package.swift` that names basalt-swift, writes that commit's rules to `.claude/rules/basalt-swift.md` and prints the commits in between. It neither commits nor builds.
+
+Your app's CI has no basalt-swift checkout, so add this Makefile target. Without network or bun, it checks that the pins and the rules file name one commit: Indent the recipe lines with a tab.
+
+```make
+basalt-pin:
+	@r=$$(sed -n 's/^basalt-swift: //p' .claude/rules/basalt-swift.md); m() { git grep -lz jkrumm/basalt-swift -- '*project.yml' '*Package.swift'; }; \
+	  test -n "$$r" && m | grep -q . && ! m | xargs -0 grep -L "$$r" | grep .
+```
+
 ## Tokens
 
 `BasaltTokens` holds every raw value for code that needs one outside a view. `make tokens` rewrites the Swift tokens from the basalt-ui version pinned in `tools/package.json`; never edit the generated file by hand. `make check` is the whole gate and fails when the file is stale.

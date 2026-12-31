@@ -22,6 +22,8 @@ export is filed on basalt-ui, never worked around here.
   registers an app or touches the real Keychain. `KeychainItem.swift` and `LatestWrite.swift` compile for iOS too, the
   rest is Mac only.
 - AppKit answers `canBecomeMain` with no for a minimised window, so `WindowCoordinator` judges that one by its kind.
+- `tools/adopt.ts` moves an app's pin and copies `rules/apple-ui.md` into it. It reads the pins in place (`tools/src/pins.ts`)
+  and replaces the revision alone; the README's Makefile check is what an app's CI runs, and a test runs it.
 - Views use `Theme`, not `BasaltTokens` or a literal. `Spacing.swift` is written by hand: the export has no such steps.
 - The floors are macOS 15 and iOS 26. Glass goes through `themeGlass` and `themeGlassButton`: `ThemeGlass.swift` is the
   only file that asks for the system version.
