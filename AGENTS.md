@@ -28,8 +28,10 @@ export is filed on basalt-ui, never worked around here.
 - AppKit hands out no high-contrast appearance by name, so a test can check which value is chosen, not the drawing.
 - `ImageRenderer` draws no system glass, and a picture from `BasaltUITesting` only approximates it (labels in their color,
   no glass shape): look at glass in a running app.
-- `Sources/BasaltUITesting/Snapshot*.swift` import neither Testing nor XCTest: an app's snapshot build links them. Private
-  AppKit names stand only in `SnapshotAppKit.swift`, and a missing one must change nothing.
+- `Sources/BasaltUITesting` imports neither Testing nor XCTest: an app's snapshot build links the module, so a helper
+  throws `HelperFailure`. Private AppKit names stand only in `SnapshotAppKit.swift`, and a missing one must change nothing.
+- A test helper is tested twice in `Tests/BasaltUITestingTests`: on a view that passes and on a broken one it must catch.
+- `rules/apple-ui.md` is what apps copy: a rule names the helper that checks it, or "no check".
 - A change to the renderer: run `swift test --filter Snapshot`, then look at `.build/snapshots/`. No reference pictures:
   they match one system version.
 - A string in `Localizable.xcstrings` needs a German translation, or a test fails. Read it with `bundle: #bundle`.

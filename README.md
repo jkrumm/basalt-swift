@@ -191,6 +191,19 @@ enum SnapshotEntry {
 
 Glass is approximated: its labels keep their real colour, but the glass shape is missing and the sidebar sits on a flat panel, so check glass in the running app. Web content such as `WebIsland` stays blank.
 
+## Tests
+
+`BasaltUITesting` has test helpers for faults that compilers and ordinary tests miss. They throw `HelperFailure` and work with any test library. Link them only into test or snapshot builds, never a release.
+
+- `GatedWrite` (Mac and iPhone): `secondEditWins` checks two quick edits, `failedEditKeepsInput` a failed save.
+- `visitsDoNotGrow` (Mac and iPhone): after 20 visits, no model stays alive.
+- `HostedView` (Mac): hosts a view off screen.
+- `focusReturns(in:open:close:)` (Mac): checks that focus comes back.
+- `accessibilityFindings(in:)` (Mac): lists unnamed actionable elements and those under 24 pt.
+- `MotionProbe`, with `.motionProbe(_:value:)`: `expectNoJump(distance:)` checks a reversed animation; `expectStill(at:)`, with `.reduceMotion(forTesting:)`, checks Reduce Motion.
+
+[rules/apple-ui.md](rules/apple-ui.md) lists the rules your app can copy, each with its check or "no check".
+
 ## Tokens
 
 `BasaltTokens` holds every raw value for code that needs one outside a view. `make tokens` rewrites the Swift tokens from the basalt-ui version pinned in `tools/package.json`; never edit the generated file by hand. `make check` is the whole gate and fails when the file is stale.

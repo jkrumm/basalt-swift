@@ -21,6 +21,14 @@
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
   }
 
+  /// SwiftUI builds its accessibility tree only once an assistive app asks for it. This says one did, for this process.
+  @MainActor
+  func requestAccessibilityTree() {
+    let set = NSSelectorFromString("accessibilitySetValue:forAttribute:")
+    guard NSApplication.shared.responds(to: set) else { return }
+    NSApplication.shared.perform(set, with: true as NSNumber, with: "AXEnhancedUserInterface" as NSString)
+  }
+
   /// Draws a view without the system's glass. `cacheDisplay` paints every glass view (the sidebar's panel, a toolbar
   /// button) as an opaque white shape over its content and the sidebar's backdrop black. So the glass is hidden while the
   /// view is drawn, and the sidebar is drawn apart and laid over a flat panel in the window's appearance.

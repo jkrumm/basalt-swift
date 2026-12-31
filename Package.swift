@@ -20,6 +20,7 @@ let package = Package(
     .testTarget(
       name: "BasaltUITests", dependencies: ["BasaltUI", "BasaltUITesting"], resources: [.copy("Fixtures/WebIsland")]),
     .testTarget(name: "BasaltAppTests", dependencies: ["BasaltApp"]),
+    .testTarget(name: "BasaltUITestingTests", dependencies: ["BasaltUITesting", "BasaltUI", "BasaltApp"]),
   ],
   swiftLanguageModes: [.v6]
 )
