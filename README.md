@@ -1,6 +1,6 @@
 # basalt-swift
 
-basalt-swift is one Swift package that gives an iPhone or Mac app the basalt look: import `BasaltUI` and take colours, type sizes, spacing and glass from `Theme`. It is generated from the tokens of [basalt-ui](https://github.com/jkrumm/basalt-ui) and built on Apple's own controls. It holds the theme, a set of components and a sandboxed web island.
+basalt-swift is one Swift package that gives an iPhone or Mac app the basalt look: import `BasaltUI` and take colours, type sizes, spacing and glass from `Theme`. It is generated from the tokens of [basalt-ui](https://github.com/jkrumm/basalt-ui) and built on Apple's own controls. It holds the theme, a set of components, a text view for documents and a sandboxed web island.
 
 For your agent: add basalt-swift, `import BasaltUI`, style with `Theme`.
 
@@ -75,6 +75,21 @@ BasaltUI ships ready-made components that follow the platform's density, with sm
 - **Screens**
   - `WhatsNewView`, `WhatsNewHistoryView`: release notes your app passes in
   - `ZoomableImageView`: pinch, drag, double-tap, share
+
+## Documents
+
+`DocumentText` shows long text in one system text view, so a reader can select and copy across all paragraphs. It takes `heading`, `body`, `caption` or `code` blocks, each an `AttributedString`, and draws parsed inline markdown (bold, italic, code, strikethrough, links) without parsing markdown itself. It is as tall as its text inside your `ScrollView`, or scrolls itself with `scrolls: true`. `allows:` sets which links work (default `http`, `https`, `mailto`): refused ones show as plain text, followed ones go to `openURL`. `textScale` (0.8 to 2) multiplies the density's size, and iPhone text follows Dynamic Type. Cmd-F searches focused text on Mac; iPhone uses system find.
+
+```swift
+ScrollView {
+  DocumentText([
+    DocumentBlock(.heading, verbatim: message.title),
+    DocumentBlock(.caption, verbatim: message.time),
+    DocumentBlock(.body, message.text), // an AttributedString, for example of parsed markdown
+  ])
+  .padding(Theme.Spacing.lg)
+}
+```
 
 ## App parts
 
