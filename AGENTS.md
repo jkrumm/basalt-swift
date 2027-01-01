@@ -42,7 +42,7 @@ export is filed on basalt-ui, never worked around here.
 - A test of the iPhone side of `BasaltUITesting` stands under `#if os(iOS)` in `Tests/BasaltUITestingTests` and in
   `PHONE_TESTS` of `tools/starter-check.ts`, which runs it inside the app it makes.
 - `BasaltCore` holds the theme and the status views for a small app: it gets no resource beyond its strings and depends on
-  nothing here. `BasaltUI` re-exports it, and shared internals between the two are `package`.
+  nothing here. `BasaltApp` depends on it and never on `BasaltUI`. `BasaltUI` re-exports it, and shared internals between the two are `package`.
 - Views use `Theme`, not `BasaltTokens` or a literal. `Spacing.swift` is written by hand: the export has no such steps.
 - The floors are macOS 15 and iOS 26. Glass goes through `themeGlass` and `themeGlassButton`: `ThemeGlass.swift` is the
   only file that asks for the system version.

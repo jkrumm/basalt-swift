@@ -25,7 +25,7 @@ let package = Package(
       swiftSettings: strict),
     // What an app does around its views: login item, windows and Dock icon, Keychain, saving a value.
     .target(
-      name: "BasaltApp", dependencies: ["BasaltUI"], resources: [.process("Resources")], swiftSettings: strict),
+      name: "BasaltApp", dependencies: ["BasaltCore"], resources: [.process("Resources")], swiftSettings: strict),
     // For an app's tests and its snapshot build, never its release. Its snapshot files must not import Testing or XCTest:
     // the snapshot build links them.
     .target(name: "BasaltUITesting", dependencies: ["BasaltUI"], swiftSettings: strict),

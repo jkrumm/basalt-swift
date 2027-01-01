@@ -1,5 +1,5 @@
 #if os(macOS)
-  import BasaltUI
+  import BasaltCore
   import ServiceManagement
   import SwiftUI
 

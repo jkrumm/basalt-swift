@@ -19,7 +19,7 @@ targets: [
 
 ### A small app: BasaltCore
 
-An app that needs only the theme and the two status views can link the smaller `BasaltCore` product and `import BasaltCore` for `Theme`, `StatusLabel` and `NoticeStrip`, without the other components, web island or chart page. A release build with one empty window and those three grew by 488 KB with `BasaltCore` and 2.3 MB with `BasaltUI` (macOS, Swift 6.4, `du -sk`). `BasaltUI` includes all of `BasaltCore`, so apps importing it see no change. `BasaltApp` depends on `BasaltUI`, so an app that links `BasaltApp` gets no saving from `BasaltCore`.
+An app that needs only the theme and the two status views can link the smaller `BasaltCore` product and `import BasaltCore` for `Theme`, `StatusLabel` and `NoticeStrip`, without the other components, web island or chart page. A release build with one empty window and those three grew by 488 KB with `BasaltCore` and 2.3 MB with `BasaltUI` (macOS, Swift 6.4, `du -sk`). `BasaltUI` includes all of `BasaltCore`, so apps importing it see no change. `BasaltApp` depends on `BasaltCore` alone, so an app that links the two gets neither `BasaltUI` nor its chart page. It does not bring `BasaltUI` along: an app that imports it names that product itself.
 
 ## Use
 
