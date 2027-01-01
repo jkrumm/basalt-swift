@@ -1,8 +1,9 @@
 // swift-tools-version: 6.2
 import PackageDescription
 
-// SwiftPM drops this for an app that depends on the package, so a newer compiler's warning stops only work here.
-let strict: [SwiftSetting] = [.treatAllWarnings(as: .error)]
+// Only the Makefile sets the variable. Xcode 26.6 builds a dependency with -suppress-warnings and refuses it beside
+// warnings as errors, so an app that depends on the package must get none.
+let strict: [SwiftSetting] = Context.environment["BASALT_STRICT"] == nil ? [] : [.treatAllWarnings(as: .error)]
 
 let package = Package(
   name: "basalt-swift",

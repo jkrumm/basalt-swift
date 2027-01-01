@@ -13,6 +13,8 @@ export is filed on basalt-ui, never worked around here.
   `.swift-format` come from `basalt-config` (`basalt-swift-standard write`), so paths and exceptions go into `.swiftlint.yml`.
 - A lint excuse is one line with its reason: `// swiftlint:disable:next <rule> - <reason>`.
 - A suite that watches frames or keyboard focus, or waits with a limit, is named in `TIMED_TESTS` (Makefile): it runs alone.
+- Warnings are errors only under `BASALT_STRICT`, which the Makefile's `STRICT` sets: Xcode 26.6 cannot build an app
+  against a package that sets them always. `make consumer-check` builds such an app; CI runs it in `starter`.
 - CI's Xcode is older than a current Mac's: an API newer than its SDK breaks there first.
 - To take a newer basalt-ui, change the pin in `tools/package.json` and `web/package.json`, run `bun install` in both, then
   `make tokens`, which rewrites `tools/dtcg/` and `BasaltTokens.generated.swift`, and `make web-build`.

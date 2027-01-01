@@ -4,11 +4,13 @@ SWIFT_FILES := Package.swift Sources Tests
 SWIFT_STANDARD := bun tools/node_modules/basalt-config/src/swift/cli.ts
 # SwiftPM starts one compiler per core; four keep a cold build near 2 GiB on a shared host.
 SWIFT_JOBS ?= 4
+# Package.swift makes warnings errors only under this variable: a dependent app's build must not set it.
+STRICT := BASALT_STRICT=1
 
 # On a host with the factory a heavy step waits for one of its slots (--mac: it needs macOS); elsewhere it runs bare.
 slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --mac --name "basalt-swift $(1)" --,)
 
-.PHONY: help check install drift check-tools check-web web-build web-install lint build build-ios test starter-check tokens format
+.PHONY: help check install drift check-tools check-web web-build web-install lint build build-ios test consumer-check starter-check tokens format
 
 help: ## print the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -41,11 +43,11 @@ lint: install ## swift format, SwiftLint and the shared standard, every finding 
 	$(SWIFT_STANDARD) check
 
 build: ## compile for the Mac
-	$(call slot,build) swift build -j $(SWIFT_JOBS)
+	$(call slot,build) env $(STRICT) swift build -j $(SWIFT_JOBS)
 
 # The tests run on the Mac, so this is the only step that compiles the UIKit side.
 build-ios: ## compile for the iPhone simulator
-	$(call slot,build-ios) swift build -j $(SWIFT_JOBS) --scratch-path .build/ios \
+	$(call slot,build-ios) env $(STRICT) swift build -j $(SWIFT_JOBS) --scratch-path .build/ios \
 	  --triple arm64-apple-ios26.0-simulator --sdk "$$(xcrun --sdk iphonesimulator --show-sdk-path)"
 
 # These watch frames, keyboard focus or a wait with a limit, or build a live window, so beside the other suites' windows they fail at random.
@@ -53,10 +55,14 @@ TIMED_TESTS := MotionProbeTests|FocusReturnsTests|GatedWriteTests|LatestWriteTes
 
 # The factory reads the results from FACTORY_JUNIT_DIR, which it sets for the step.
 test: ## run the Swift tests on the Mac
-	$(call slot,test) sh -c 'swift test --parallel -j $(SWIFT_JOBS) --skip "$(TIMED_TESTS)" \
+	$(call slot,test) env $(STRICT) sh -c 'swift test --parallel -j $(SWIFT_JOBS) --skip "$(TIMED_TESTS)" \
 	  $${FACTORY_JUNIT_DIR:+--xunit-output "$$FACTORY_JUNIT_DIR/test.xml"} \
 	  && swift test --no-parallel -j $(SWIFT_JOBS) --filter "$(TIMED_TESTS)" \
 	  $${FACTORY_JUNIT_DIR:+--xunit-output "$$FACTORY_JUNIT_DIR/test-timed.xml"}'
+
+# The only build that sees the package as an app does. It builds all of it again, so CI runs it beside the starter.
+consumer-check: ## build a small app that depends on this checkout, with xcodebuild
+	$(call slot,consumer-check) bun tools/consumer-check.ts
 
 # It builds a whole second app, so it is no part of `check`; CI runs it when the starter or the package changed.
 # PLATFORM=ios boots a simulator.

@@ -59,7 +59,8 @@ jobs:
       - name: Check
         run: make check
 
-  # A new app made from the templates passes its own gate, and its gallery draws every component.
+  # An app that depends on the package builds with this Xcode. A new app made from the templates passes its own gate,
+  # and its gallery draws every component.
   starter:
     needs: select
     if: ${{ !cancelled() && (needs.select.result != 'success' || needs.select.outputs.starter != 'false') }}
@@ -74,6 +75,9 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: tools/package.json
+
+      - name: Build an app that depends on the package
+        run: make consumer-check
 
       - name: Make and check a new app
         run: make starter-check
