@@ -136,7 +136,17 @@
         isHidden: { NSApplication.shared.isHidden },
         policy: { NSApplication.shared.activationPolicy() },
         setPolicy: { NSApplication.shared.setActivationPolicy($0) },
-        activate: { NSApplication.shared.activate() })
+        activate: { bringForward(NSApplication.shared) })
+    }
+
+    /// With a menu bar panel open by keyboard, AppKit reports the app active while another one is in front, and
+    /// `activate()` then does nothing. Taking activation over from that app does bring this one forward.
+    private static func bringForward(_ app: NSApplication) {
+      if app.isActive, let front = NSWorkspace.shared.frontmostApplication, front != .current {
+        NSRunningApplication.current.activate(from: front)
+      } else {
+        app.activate()
+      }
     }
   }
 #endif
