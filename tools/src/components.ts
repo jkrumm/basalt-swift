@@ -8,12 +8,21 @@ const VALUE_PROTOCOLS = new Set([
 ]);
 
 const ATTRIBUTES = String.raw`(?:@\w+(?:\([^)]*\))?\s+)*`;
-const TYPE = new RegExp(
-  String.raw`^${ATTRIBUTES}public\s+(?:final\s+)?(?:struct|class|enum|actor)\s+(\w+)(?:<[^{]*?>)?\s*(?::([^{]*))?\{`,
-  "gm",
-);
+const declaration = (kinds: string) => String.raw`${ATTRIBUTES}public\s+(?:final\s+)?(?:${kinds})\s+(\w+)`;
+const TYPE = new RegExp(String.raw`^${declaration("struct|class|enum|actor")}(?:<[^{]*?>)?\s*(?::([^{]*))?\{`, "gm");
+const NAMED_TYPE = new RegExp(String.raw`^\s*${declaration("struct|class|enum")}`, "gm");
 const CONFORMANCE = /^extension\s+(\w+)\s*:([^{]*)\{/gm;
 const VIEW_EXTENSION = /^(public\s+)?extension\s+View\b[^{]*\{\n([\s\S]*?)^\}/gm;
+
+/** The public structs, classes and enums one file declares, nested ones too. */
+export function publicTypesIn(source: string): string[] {
+  return [...source.matchAll(NAMED_TYPE)].map((t) => t[1]!);
+}
+
+/** Every Swift file under a folder, as paths below it. */
+export async function swiftFiles(folder: string): Promise<string[]> {
+  return (await readdir(folder, { recursive: true })).filter((name) => name.endsWith(".swift")).sort();
+}
 
 /** The components one file declares: its public views, styles and layouts, and its public view modifiers. */
 export function componentsIn(source: string): string[] {
@@ -34,7 +43,7 @@ export function componentsIn(source: string): string[] {
 /** Every component under a folder. Throws on a file in which none is found: this reader would miss it silently. */
 export async function componentsOf(folder: string): Promise<string[]> {
   const found: string[] = [];
-  for (const file of (await readdir(folder, { recursive: true })).filter((name) => name.endsWith(".swift")).sort()) {
+  for (const file of await swiftFiles(folder)) {
     const names = componentsIn(await readFile(join(folder, file), "utf8"));
     if (names.length === 0) throw new Error(`${file} declares no component that tools/src/components.ts can read`);
     found.push(...names);

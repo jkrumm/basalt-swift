@@ -2,11 +2,11 @@
 import { expect, test } from "bun:test";
 import { readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
+import { publicTypesIn, swiftFiles } from "./src/components";
 
 const ROOT = join(import.meta.dir, "..");
 const MAP = join(import.meta.dir, "node_modules/basalt-ui/platforms.json");
 const COMPONENTS = "BasaltUI/Components/";
-const PUBLIC_TYPE = /^\s*(?:@\w+(?:\([^)]*\))?\s+)*public\s+(?:final\s+)?(?:struct|class|enum)\s+(\w+)/gm;
 
 interface Part {
   name: string;
@@ -16,12 +16,8 @@ interface Part {
 /** The public types of each Swift file, keyed by its path under Sources/. */
 async function publicTypes(): Promise<Map<string, string[]>> {
   const files = new Map<string, string[]>();
-  for await (const path of new Bun.Glob("**/*.swift").scan(join(ROOT, "Sources"))) {
-    const source = await readFile(join(ROOT, "Sources", path), "utf8");
-    files.set(
-      path,
-      [...source.matchAll(PUBLIC_TYPE)].map((match) => match[1] ?? ""),
-    );
+  for (const path of await swiftFiles(join(ROOT, "Sources"))) {
+    files.set(path, publicTypesIn(await readFile(join(ROOT, "Sources", path), "utf8")));
   }
   return files;
 }
