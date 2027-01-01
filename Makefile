@@ -51,7 +51,7 @@ build-ios: ## compile for the iPhone simulator
 	  --triple arm64-apple-ios26.0-simulator --sdk "$$(xcrun --sdk iphonesimulator --show-sdk-path)"
 
 # These watch frames, keyboard focus or a wait with a limit, or build a live window, so beside the other suites' windows they fail at random.
-TIMED_TESTS := MotionProbeTests|FocusReturnsTests|GatedWriteTests|LatestWriteTests|LedgerTests|WindowCoordinatorTests|VisitsDoNotGrowTests|AccessibilityWalkTests|WebIslandScrollTests|ChartViewTests|WebIslandTests
+TIMED_TESTS := MotionProbeTests|FocusReturnsTests|GatedWriteTests|LatestWriteTests|LedgerTests|WindowCoordinatorTests|VisitsDoNotGrowTests|AccessibilityWalkTests|WebIslandScrollTests|ChartViewTests|WebIslandTests|DocumentFindTests
 
 # The factory reads the results from FACTORY_JUNIT_DIR, which it sets for the step.
 test: ## run the Swift tests on the Mac

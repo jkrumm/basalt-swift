@@ -82,7 +82,7 @@ BasaltUI ships ready-made components that follow the platform's density, with sm
 
 ## Documents
 
-`DocumentText` shows long text in one system text view, so a reader can select and copy across all paragraphs. It takes `heading`, `body`, `caption` or `code` blocks, each an `AttributedString`, and draws parsed inline markdown (bold, italic, code, strikethrough, links) without parsing markdown itself. It is as tall as its text inside your `ScrollView`, or scrolls itself with `scrolls: true`. `allows:` sets which links work (default `http`, `https`, `mailto`): refused ones show as plain text, followed ones go to `openURL`. `textScale` (0.8 to 2) multiplies the density's size, and iPhone text follows Dynamic Type. Cmd-F searches focused text on Mac; iPhone uses system find.
+`DocumentText` shows long text in one system text view, so a reader can select and copy across all paragraphs. It takes `heading`, `body`, `caption` or `code` blocks, each an `AttributedString`, and draws parsed inline markdown (bold, italic, code, strikethrough, links) without parsing markdown itself. It is as tall as its text inside your `ScrollView`, or scrolls itself with `scrolls: true`. `allows:` sets which links work (default `http`, `https`, `mailto`): refused ones show as plain text, followed ones go to `openURL`. `textScale` (0.8 to 2) multiplies the density's size, and iPhone text follows Dynamic Type. On a Mac, Cmd-F searches the focused text in the system find bar, at the top of the scroll view around it, yours or its own; `takesCommandF: false` leaves the key to your app, whose menu opens the find with a `DocumentFind` passed as `find:`. iPhone uses system find. `label:` names the text for a screen reader.
 
 ```swift
 ScrollView {

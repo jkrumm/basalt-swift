@@ -6,6 +6,9 @@ struct DocumentTextRepresentable {
   let blocks: [DocumentBlock]
   let textScale: Double
   let scrolls: Bool
+  let label: String?
+  let find: DocumentFind?
+  let takesCommandF: Bool
   let allows: (URL) -> Bool
 
   @MainActor
@@ -51,6 +54,8 @@ struct DocumentTextRepresentable {
 
     func updateUIView(_ view: DocumentTextView, context: Context) {
       context.coordinator.openURL = context.environment.openURL
+      view.accessibilityLabel = label
+      find?.textView = view
       view.show(typeset(in: context.environment))
     }
 
@@ -94,6 +99,10 @@ struct DocumentTextRepresentable {
       invalidateIntrinsicContentSize()
     }
 
+    func openFind() {
+      findInteraction?.presentFindNavigator(showingReplace: false)
+    }
+
     /// Copies the plain text: the system would add the colours, and light text is lost on a white page.
     override func copy(_ sender: Any?) {
       UIPasteboard.general.string = (text as NSString).substring(with: selectedRange)
@@ -119,7 +128,6 @@ struct DocumentTextRepresentable {
         .cursor: NSCursor.pointingHand,
       ]
       view.delegate = context.coordinator
-      view.usesFindPanel = true
       view.addMeasurer()
       context.coordinator.textView = view
       guard scrolls else {
@@ -128,8 +136,6 @@ struct DocumentTextRepresentable {
         return view
       }
 
-      view.usesFindBar = true
-      view.isIncrementalSearchingEnabled = true
       view.isVerticallyResizable = true
       view.maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude)
       view.autoresizingMask = .width
@@ -142,7 +148,11 @@ struct DocumentTextRepresentable {
 
     func updateNSView(_ view: NSView, context: Context) {
       context.coordinator.openURL = context.environment.openURL
-      context.coordinator.textView?.show(typeset(in: context.environment))
+      guard let textView = context.coordinator.textView else { return }
+      textView.setAccessibilityLabel(label)
+      textView.takesCommandF = takesCommandF
+      find?.textView = textView
+      textView.show(typeset(in: context.environment))
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSView, context: Context) -> CGSize? {
@@ -169,6 +179,11 @@ struct DocumentTextRepresentable {
     /// layout must not move for that.
     private let measurer = NSLayoutManager()
     private var measured: [CGFloat: CGSize] = [:]
+    var takesCommandF = true
+    /// The find bar this view showed and the scroll view it is in, watched until the bar closes.
+    private weak var findBar: NSView?
+    private weak var findScrollView: NSScrollView?
+    private var findBarWatch: NSKeyValueObservation?
 
     func addMeasurer() {
       let container = NSTextContainer(size: .zero)
@@ -201,13 +216,71 @@ struct DocumentTextRepresentable {
 
     /// Cmd-F while the text has the focus: a SwiftUI app has no Find menu unless it adds one.
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-      guard window?.firstResponder === self, event.charactersIgnoringModifiers?.lowercased() == "f",
+      guard takesCommandF, window?.firstResponder === self, event.charactersIgnoringModifiers?.lowercased() == "f",
         event.modifierFlags.intersection([.command, .shift, .option, .control]) == .command
       else { return super.performKeyEquivalent(with: event) }
+      openFind()
+      return true
+    }
+
+    // MARK: Find
+
+    func openFind() {
       let sender = NSMenuItem()
       sender.tag = NSTextFinder.Action.showFindInterface.rawValue
       performTextFinderAction(sender)
-      return true
+    }
+
+    override func performTextFinderAction(_ sender: Any?) {
+      preferFindBar()
+      super.performTextFinderAction(sender)
+      watchFindBar()
+    }
+
+    /// What an older Find menu sends.
+    override func performFindPanelAction(_ sender: Any?) {
+      preferFindBar()
+      super.performFindPanelAction(sender)
+      watchFindBar()
+    }
+
+    /// The bar needs a scroll view around the text, its own or the caller's; without one there is the floating panel.
+    private func preferFindBar() {
+      let scrolled = enclosingScrollView != nil
+      // Never both: with the panel asked for first, the bar does not open.
+      usesFindPanel = !scrolled
+      usesFindBar = scrolled
+      isIncrementalSearchingEnabled = scrolled
+    }
+
+    /// AppKit gives the keyboard back only in a scroll view of the text's own: a caller's leaves it with the window.
+    private func watchFindBar() {
+      guard let scrollView = enclosingScrollView, scrollView.isFindBarVisible, let shown = scrollView.findBarView
+      else { return }
+      findBar = shown
+      findScrollView = scrollView
+      findBarWatch = scrollView.observe(\.isFindBarVisible) { [weak self] scrollView, _ in
+        MainActor.assumeIsolated { self?.findBarChanged(in: scrollView) }
+      }
+    }
+
+    private func findBarChanged(in scrollView: NSScrollView) {
+      guard !scrollView.isFindBarVisible, let findBar, scrollView.findBarView === findBar, let window else { return }
+      findBarWatch = nil
+      let holder = window.firstResponder
+      // Not when the user is typing elsewhere by now.
+      if holder === window || (holder as? NSView)?.isDescendant(of: findBar) == true {
+        window.makeFirstResponder(self)
+      }
+    }
+
+    /// A caller's scroll view outlives the text, and its bar would stay with nothing to search.
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+      super.viewWillMove(toWindow: newWindow)
+      // Taken from its superview, the text has no enclosing scroll view by now.
+      guard newWindow == nil, let findBar, let findScrollView, findScrollView.findBarView === findBar else { return }
+      findBarWatch = nil
+      findScrollView.isFindBarVisible = false
     }
   }
 #endif
