@@ -110,6 +110,21 @@
       #expect(pixels.contains { $0.red - max($0.green, $0.blue) > 0.4 })
     }
 
+    // A popover has no title bar, whose own text would pass for the label. A label drawn without its color is black for a
+    // text and white for a symbol in light mode, so both are drawn.
+    @Test("An unstyled glass button's label is readable", arguments: SnapshotAppearance.allCases)
+    func glassButtonLabel(appearance: SnapshotAppearance) async throws {
+      let labels = [
+        ("glass-button", AnyView(Button("Glass") {})),
+        ("glass-button-symbol", AnyView(Button("Add", systemImage: "plus") {}.labelStyle(.iconOnly))),
+      ]
+      for (name, button) in labels {
+        let pixels = try await picture(
+          name, button.themeGlassButton().padding(), height: 80, surface: .popover, appearance: appearance)
+        #expect(pixels.contains { appearance == .dark ? $0.isLight : $0.isDark }, "\(name)")
+      }
+    }
+
     @Test("Without a height the window is as tall as its content")
     func contentHeight() async throws {
       let text = Text(String(repeating: "Some words that wrap. ", count: 12))
