@@ -14,16 +14,15 @@ SWIFT_STANDARD := $(BASALT_CONFIG) basalt-swift-standard
 # One Apple job at a time where the factory runs, the bare command elsewhere. --build: it only compiles or tests in here.
 SLOT := $(BASALT_CONFIG) basalt-apple-slot
 STEP := $(shell echo $(APP) | tr A-Z a-z)
-# __IF_MAC__
-SWIFT_JOBS ?= 4
-# __END__
+# One compiler per core by default, about 0.5 GiB each; three keep a cold build under 2 GiB.
+SWIFT_JOBS ?= 3
 CONFIGURATION ?= Debug
 SNAPSHOTS ?= .build/snapshots
 # __IF_IOS__
 # The existing simulator of this name with the newest system. None is created.
 SIMULATOR ?= iPhone 17
 XCODEBUILD := xcodebuild -project $(APP).xcodeproj -scheme $(APP) -configuration $(CONFIGURATION) \
-  -derivedDataPath .build/xcode -packageAuthorizationProvider netrc
+  -derivedDataPath .build/xcode -packageAuthorizationProvider netrc -jobs $(SWIFT_JOBS)
 # A test run on that simulator; the slot boots it first and shuts it down when nobody has used it for a while.
 define simulator
 "$$($(SWIFT_STANDARD) tool xcodegen)" generate --quiet
@@ -73,7 +72,8 @@ test: ## run the package's tests
 app: ## generate the Xcode project and build the app into .build/xcode
 	"$$($(SWIFT_STANDARD) tool xcodegen)" generate --quiet
 	$(SLOT) --build --name $(STEP)-app xcodebuild -project $(APP).xcodeproj -scheme $(APP) -configuration $(CONFIGURATION) \
-	  -destination 'platform=macOS' -derivedDataPath .build/xcode -packageAuthorizationProvider netrc $(SIGNING) build
+	  -destination 'platform=macOS' -derivedDataPath .build/xcode -packageAuthorizationProvider netrc \
+	  -jobs $(SWIFT_JOBS) $(SIGNING) build
 
 snapshots: ## draw every window, light and dark, into .build/snapshots
 	@rm -f "$(SNAPSHOTS)"/*.png

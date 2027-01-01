@@ -2,8 +2,8 @@
 SWIFT_FILES := Package.swift Sources Tests
 # basalt-config's lint base, its check and the pinned SwiftLint.
 SWIFT_STANDARD := bun tools/node_modules/basalt-config/src/swift/cli.ts
-# SwiftPM starts one compiler per core; four keep a cold build near 2 GiB on a shared host.
-SWIFT_JOBS ?= 4
+# SwiftPM starts one compiler per core, about 0.5 GiB each; three keep a cold build under 2 GiB on a shared host.
+SWIFT_JOBS ?= 3
 # Package.swift makes warnings errors only under this variable: a dependent app's build must not set it.
 STRICT := BASALT_STRICT=1
 
