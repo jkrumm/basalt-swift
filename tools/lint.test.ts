@@ -20,6 +20,9 @@ function lint(file: string): { code: number; rules: string[] } {
   return { code: done.code, rules: findings.map((finding) => finding.rule_id) }
 }
 
+// macOS takes seconds to start a binary the first time, as long as a test may run: pay that before any test.
+lint('tools/lint/silent_write/Good.swift')
+
 describe.each(['silent_write', 'raw_animation', 'yield_loop', 'unchecked_sendable'])('%s', (rule) => {
   test('passes the good fixture', () => {
     expect(lint(`tools/lint/${rule}/Good.swift`)).toEqual({ code: 0, rules: [] })
