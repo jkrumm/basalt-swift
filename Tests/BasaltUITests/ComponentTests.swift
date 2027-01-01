@@ -48,6 +48,41 @@ struct StatusColorTests {
       NSHostingView(rootView: view.environment(\.basaltDensity, density)).fittingSize
     }
 
+    private func drawnSize(_ view: some View, scale: CGFloat? = nil) -> CGSize {
+      let text = view.fixedSize()
+      guard let scale else { return NSHostingView(rootView: text).fittingSize }
+      return NSHostingView(rootView: text.environment(\.macTextScale, scale)).fittingSize
+    }
+
+    @Test("A Mac role is the system's style at scale 1 and larger above it", arguments: Theme.MacTextRole.allCases)
+    func macTextScale(role: Theme.MacTextRole) {
+      let text = Text("A line of text that is long enough to measure")
+      let system = drawnSize(text.font(.system(role.textStyle, weight: .regular)))
+      #expect(drawnSize(text.macFont(role)) == system)
+      #expect(drawnSize(text.macFont(role), scale: 1) == system)
+      let scaled = drawnSize(text.macFont(role), scale: 1.4)
+      #expect(scaled.width > system.width * 1.2)
+      #expect(scaled.height > system.height)
+    }
+
+    // Above 1 macFont draws from this size, at 1 from the text style: a difference would make the text jump.
+    @Test("A Mac role's point size is its text style's", arguments: Theme.MacTextRole.allCases)
+    func macPointSize(role: Theme.MacTextRole) {
+      let text = Text("A line of text that is long enough to measure")
+      let style = drawnSize(text.font(.system(role.textStyle, weight: .regular)))
+      let points = drawnSize(text.font(.system(size: role.pointSize, weight: .regular)))
+      #expect(abs(points.width - style.width) <= style.width * 0.02)
+    }
+
+    @Test("A basalt role keeps its size at scale 1 and is larger above it", arguments: Theme.TextRole.allCases)
+    func themeTextScale(role: Theme.TextRole) {
+      let text = Text("A line of text that is long enough to measure")
+      let base = drawnSize(text.font(.system(size: role.baseSize, weight: .regular)))
+      #expect(drawnSize(text.themeFont(role)) == base)
+      #expect(drawnSize(text.themeFont(role), scale: 1) == base)
+      #expect(drawnSize(text.themeFont(role), scale: 1.4).width > base.width * 1.2)
+    }
+
     @Test("A label and a strip take room at both densities", arguments: [BasaltDensity.desktop, .touch])
     func drawn(density: BasaltDensity) {
       for kind in StatusKind.allCases {

@@ -56,7 +56,7 @@ NoticeStrip(.bad, "The server is not reachable", dismiss: { hidden = true }) {
 }
 ```
 
-`.environment(\.basaltDensity, .touch)` overrides the platform's density. `Theme.Motion.selection` with `basaltAnimation(_:value:)` stands still under Reduce Motion.
+`.environment(\.basaltDensity, .touch)` overrides the platform's density. On a Mac, `.environment(\.macTextScale, 1.25)` makes the text of `macFont` and `themeFont` larger, for an app that offers its own text sizes. `Theme.Motion.selection` with `basaltAnimation(_:value:)` stands still under Reduce Motion.
 
 ## Components
 

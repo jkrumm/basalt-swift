@@ -139,11 +139,11 @@ extension Theme.TextRole {
 extension Theme.MacTextRole {
   /// The size `macFont` draws this role at.
   fileprivate func size(at dynamicTypeSize: DynamicTypeSize) -> CGFloat {
-    let style = PlatformFont.TextStyle(textStyle)
     #if canImport(UIKit)
+      let style = PlatformFont.TextStyle(textStyle)
       return UIFont.preferredFont(forTextStyle: style, compatibleWith: UITraitCollection(dynamicTypeSize)).pointSize
     #else
-      return NSFont.preferredFont(forTextStyle: style).pointSize
+      return pointSize
     #endif
   }
 }
@@ -155,26 +155,6 @@ extension Theme.MacTextRole {
     }
   }
 #endif
-
-extension PlatformFont.TextStyle {
-  // swiftlint:disable:next cyclomatic_complexity - one case per text style of the system, no branching logic
-  fileprivate init(_ style: Font.TextStyle) {
-    self =
-      switch style {
-      case .largeTitle: .largeTitle
-      case .title: .title1
-      case .title2: .title2
-      case .title3: .title3
-      case .headline: .headline
-      case .subheadline: .subheadline
-      case .callout: .callout
-      case .footnote: .footnote
-      case .caption: .caption1
-      case .caption2: .caption2
-      default: .body
-      }
-  }
-}
 
 extension PlatformFont {
   /// The same font slanted, its weight and width kept.
