@@ -4,7 +4,8 @@
   import SwiftUI
   import Testing
 
-  @testable import BasaltUI
+  import BasaltCore
+  @testable import BasaltDocument
 
   /// The find of a document, in live windows far off screen.
   @MainActor

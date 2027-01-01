@@ -1,3 +1,4 @@
+import BasaltCore
 import SwiftUI
 
 /// The text view of a ``DocumentText``. The platforms differ in the view they make and in how they measure it; the text and

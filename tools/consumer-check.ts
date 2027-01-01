@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 const ROOT = join(import.meta.dir, "..");
-const PRODUCTS = ["BasaltCore", "BasaltUI", "BasaltApp", "BasaltUITesting"];
+const PRODUCTS = ["BasaltCore", "BasaltDocument", "BasaltUI", "BasaltApp", "BasaltUITesting"];
 // The Makefile's CONSUMER_JOBS: an xcodebuild with no limit starts a compiler per core, and each takes about 0.5 GiB.
 const JOBS = process.env.CONSUMER_JOBS ?? "2";
 

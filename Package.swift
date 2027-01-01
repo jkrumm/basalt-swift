@@ -11,6 +11,7 @@ let package = Package(
   platforms: [.macOS(.v15), .iOS(.v26)],
   products: [
     .library(name: "BasaltCore", targets: ["BasaltCore"]),
+    .library(name: "BasaltDocument", targets: ["BasaltDocument"]),
     .library(name: "BasaltUI", targets: ["BasaltUI"]),
     .library(name: "BasaltApp", targets: ["BasaltApp"]),
     .library(name: "BasaltUITesting", targets: ["BasaltUITesting"]),
@@ -18,9 +19,11 @@ let package = Package(
   targets: [
     // The theme and the status views, without the chart page: what a small app links.
     .target(name: "BasaltCore", resources: [.process("Resources/Localizable.xcstrings")], swiftSettings: strict),
+    // DocumentText. Not in BasaltCore: the linker keeps its text view in an app that never shows one.
+    .target(name: "BasaltDocument", dependencies: ["BasaltCore"], swiftSettings: strict),
     // Chart is the built page of web/, a folder of its own in the bundle.
     .target(
-      name: "BasaltUI", dependencies: ["BasaltCore"],
+      name: "BasaltUI", dependencies: ["BasaltCore", "BasaltDocument"],
       resources: [.process("Resources/Localizable.xcstrings"), .copy("Resources/Chart")],
       swiftSettings: strict),
     // What an app does around its views: login item, windows and Dock icon, Keychain, saving a value.
@@ -30,7 +33,7 @@ let package = Package(
     // the snapshot build links them.
     .target(name: "BasaltUITesting", dependencies: ["BasaltUI"], swiftSettings: strict),
     .testTarget(
-      name: "BasaltUITests", dependencies: ["BasaltCore", "BasaltUI", "BasaltUITesting"],
+      name: "BasaltUITests", dependencies: ["BasaltCore", "BasaltDocument", "BasaltUI", "BasaltUITesting"],
       resources: [.copy("Fixtures/WebIsland"), .copy("Fixtures/Chart")], swiftSettings: strict),
     .testTarget(name: "BasaltAppTests", dependencies: ["BasaltApp", "BasaltUITesting"], swiftSettings: strict),
     .testTarget(

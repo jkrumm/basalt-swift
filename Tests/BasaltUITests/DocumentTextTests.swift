@@ -4,7 +4,8 @@
   import SwiftUI
   import Testing
 
-  @testable import BasaltUI
+  import BasaltCore
+  @testable import BasaltDocument
 
   @MainActor
   struct DocumentTextTests {

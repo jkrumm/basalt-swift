@@ -1,3 +1,4 @@
+import BasaltCore
 import SwiftUI
 
 /// One block of a ``DocumentText``: a run of text with one role.
@@ -42,7 +43,7 @@ public struct DocumentText: View {
   ///   - takesCommandF: Whether Cmd-F opens the find while the text has the keyboard, on a Mac. Without it the key is the
   ///     app's, for its own Find menu.
   ///   - allows: Which links work; any other is drawn as plain text. A followed one goes to the `openURL` of the
-  ///     environment. Web and mail addresses unless given; ``WebLinkPolicy/opens(_:)`` fits here.
+  ///     environment. Web and mail addresses unless given; `WebLinkPolicy.opens` of BasaltUI fits here.
   public init(
     _ blocks: [DocumentBlock], textScale: Double = 1, scrolls: Bool = false,
     label: String? = nil, find: DocumentFind? = nil, takesCommandF: Bool = true,

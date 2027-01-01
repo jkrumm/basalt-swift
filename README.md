@@ -21,6 +21,10 @@ targets: [
 
 An app that needs only the theme and the two status views can link the smaller `BasaltCore` product and `import BasaltCore` for `Theme`, `StatusLabel` and `NoticeStrip`, without the other components, web island or chart page. A release build with one empty window and those three grew by 488 KB with `BasaltCore` and 2.3 MB with `BasaltUI` (macOS, Swift 6.4, `du -sk`). `BasaltUI` includes all of `BasaltCore`, so apps importing it see no change. `BasaltApp` depends on `BasaltCore` alone, so an app that links the two gets neither `BasaltUI` nor its chart page. It does not bring `BasaltUI` along: an app that imports it names that product itself.
 
+### Long text: BasaltDocument
+
+Link the `BasaltDocument` product and `import BasaltDocument` if your app needs only `DocumentText` and should stay small. It brings no other components, web island or chart page. It depends on `BasaltCore`, so for `Theme` or the status views, name and import `BasaltCore` too. `BasaltUI` includes `BasaltDocument`, so apps that import `BasaltUI` see no change.
+
 ## Use
 
 Colours follow the appearance they are drawn in: light, dark, and both with increased contrast. `themeGlass` and `themeGlassButton` draw the system glass on macOS 26 and iOS 26; macOS 15 gets a flat panel with a hairline.
