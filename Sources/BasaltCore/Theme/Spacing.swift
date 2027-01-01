@@ -46,6 +46,8 @@ extension Theme.Spacing {
 
   /// The smallest area a control answers taps in (Apple's 44 pt); a smaller visual is padded to it with a content shape.
   public static let tapTarget: CGFloat = 44
+  /// The same for a pointer: the Mac's 24 pt.
+  public static let pointerTarget: CGFloat = 24
 
   /// Floating bars (search, tab dock, record): side inset and gap between neighbours.
   public static let barInset = inset

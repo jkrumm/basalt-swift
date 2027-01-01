@@ -1,3 +1,4 @@
+import BasaltUITesting
 import SwiftUI
 import Testing
 
@@ -63,6 +64,17 @@ struct StatusColorTests {
     func empty(density: BasaltDensity) {
       #expect(size(StatusLabel(.bad, ""), density).height == 0)
       #expect(size(NoticeStrip(.bad, "", dismiss: {}), density).height == 0)
+    }
+
+    @Test("A Mac's dismiss button is big enough to hit and leaves the strip its height")
+    func dismissTarget() async throws {
+      let strip = NoticeStrip(.warn, "Text", dismiss: {})
+      #expect(size(strip, .desktop).height == Theme.Spacing.noticeHeight)
+      let hosted = HostedView(strip.environment(\.basaltDensity, .desktop), width: 320, height: 60)
+      defer { hosted.close() }
+      try await hosted.settle()
+      let found = try accessibilityFindings(in: hosted)
+      #expect(found == [], "\(found)")
     }
 
     @Test("A trailing closure is the strip's actions")

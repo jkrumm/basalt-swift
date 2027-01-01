@@ -34,16 +34,12 @@ public struct NoticeStrip<Actions: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         actions
         if let dismiss {
-          Button(action: dismiss) {
-            Label(
-              String(localized: "Dismiss", bundle: #bundle, comment: "Button that closes a notice"),
-              systemImage: "xmark"
-            )
-            .labelStyle(.iconOnly)
-            .frame(minWidth: minTarget, minHeight: minTarget)
-            .contentShape(.rect)
+          switch density {
+          case .touch: dismissButton(dismiss)
+          case .desktop:
+            // Laid out as the bare symbol: the hit area reaches past it into the padding and makes nothing taller.
+            Image(systemName: "xmark").hidden().accessibilityHidden(true).overlay { dismissButton(dismiss).fixedSize() }
           }
-          .buttonStyle(.borderless)
         }
       }
       .font(.system(density.textStyle))
@@ -54,8 +50,18 @@ public struct NoticeStrip<Actions: View>: View {
     }
   }
 
-  private var minTarget: CGFloat? {
-    density == .touch ? Theme.Spacing.tapTarget : nil
+  private func dismissButton(_ dismiss: @escaping () -> Void) -> some View {
+    let target = density.pick(touch: Theme.Spacing.tapTarget, desktop: Theme.Spacing.pointerTarget)
+    return Button(action: dismiss) {
+      Label(
+        String(localized: "Dismiss", bundle: #bundle, comment: "Button that closes a notice"),
+        systemImage: "xmark"
+      )
+      .labelStyle(.iconOnly)
+      .frame(minWidth: target, minHeight: target)
+      .contentShape(.rect)
+    }
+    .buttonStyle(.borderless)
   }
 }
 
