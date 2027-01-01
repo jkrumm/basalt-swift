@@ -1,5 +1,6 @@
-// Makes a new Mac app that passes its own `make check`. The app belongs to its repository and is never written again.
-//   bun new.ts <Name> --mac --bundle-id <id> --out <dir> [--gallery] [--package <basalt-swift checkout>]
+// Makes a new Mac or iPhone app that passes its own `make check`. The app belongs to its repository and is never written
+// again.
+//   bun new.ts <Name> --mac|--ios --bundle-id <id> --out <dir> [--gallery] [--package <basalt-swift checkout>]
 import { existsSync } from "node:fs";
 import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -11,25 +12,31 @@ const TEMPLATES = join(import.meta.dir, "templates");
 const GALLERY = "__NAME__Kit/Sources/__NAME__UI/Gallery.swift";
 /** Copied as they are: this repository uses the same ones. */
 const SHARED = ["LICENSE", ".swiftlint.base.yml", ".swift-format"];
-const FRAMEWORKS = "/System/Library/Frameworks";
 const RESERVED = new Set([
   "Any", "App", "AppDelegate", "AppWindow", "Basalt", "BasaltApp", "BasaltCore", "BasaltUI", "Item", "Protocol", "Self", "Session",
   "Swift", "Testing", "Type", "View", "Window",
 ]);
 const USAGE =
-  "usage: bun new.ts <Name> --mac --bundle-id <id> --out <dir> [--gallery] [--package <basalt-swift checkout>]";
+  "usage: bun new.ts <Name> --mac|--ios --bundle-id <id> --out <dir> [--gallery] [--package <basalt-swift checkout>]";
 
 class Refusal extends Error {}
 class Usage extends Error {}
 
-type Options = { name: string; bundleId: string; out: string; gallery: boolean; package?: string };
+/** A name that one of these systems' frameworks has would hide the framework or the app's own module. */
+const PLATFORMS = {
+  mac: { system: "macOS", sdk: "macosx" },
+  ios: { system: "iOS", sdk: "iphoneos" },
+} as const;
+type Platform = keyof typeof PLATFORMS;
+
+type Options = { platform: Platform; name: string; bundleId: string; out: string; gallery: boolean; package?: string };
 
 function parse(args: string[]): Options {
   const values = new Map<string, string>();
   const flags = new Set<string>();
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!;
-    if (arg === "--mac" || arg === "--gallery") flags.add(arg);
+    if (["--mac", "--ios", "--gallery"].includes(arg)) flags.add(arg);
     else if (["--bundle-id", "--out", "--package"].includes(arg)) {
       const value = args[++i];
       if (value === undefined || value.startsWith("--")) throw new Usage(`${arg} needs a value`);
@@ -41,9 +48,10 @@ function parse(args: string[]): Options {
   const bundleId = values.get("--bundle-id");
   const out = values.get("--out");
   if (!name || !bundleId || !out) throw new Usage("a name, --bundle-id and --out are needed");
-  if (!flags.has("--mac")) throw new Usage("--mac is needed: it is the only kind of app so far");
+  if (flags.has("--mac") === flags.has("--ios")) throw new Usage("one of --mac and --ios is needed");
+  const platform = flags.has("--mac") ? "mac" : "ios";
   const local = values.get("--package");
-  return { name, bundleId, out: resolve(out), gallery: flags.has("--gallery"), package: local && resolve(local) };
+  return { platform, name, bundleId, out: resolve(out), gallery: flags.has("--gallery"), package: local && resolve(local) };
 }
 
 /** Everything that can refuse, before the first write. */
@@ -53,8 +61,10 @@ async function validate(options: Options): Promise<void> {
     throw new Refusal(`"${name}" is no Swift type name: a capital letter, then letters and digits`);
   }
   if (RESERVED.has(name)) throw new Refusal(`${name} is already a type or module that the app uses`);
-  const module = [name, `${name}Kit`, `${name}UI`].find((m) => existsSync(join(FRAMEWORKS, `${m}.framework`)));
-  if (module) throw new Refusal(`${name} makes a module ${module}, which macOS already has`);
+  const { system, sdk } = PLATFORMS[options.platform];
+  const frameworks = join(run(ROOT, "xcrun", "--sdk", sdk, "--show-sdk-path").trim(), "System/Library/Frameworks");
+  const module = [name, `${name}Kit`, `${name}UI`].find((m) => existsSync(join(frameworks, `${m}.framework`)));
+  if (module) throw new Refusal(`${name} makes a module ${module}, which ${system} already has`);
   if (!/^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/.test(bundleId)) {
     throw new Refusal(`"${bundleId}" is no bundle id: use letters, digits and hyphens, separated by dots`);
   }
@@ -89,17 +99,25 @@ function applyConditions(text: string, conditions: Record<string, boolean>): str
     .join("\n");
 }
 
-function run(cwd: string, ...command: string[]): void {
+function run(cwd: string, ...command: string[]): string {
   const done = Bun.spawnSync(command, { cwd });
   if (!done.success) throw new Error(`${command.join(" ")} failed:\n${done.stdout}${done.stderr}`.trimEnd());
+  return done.stdout.toString();
 }
 
 async function generate(options: Options): Promise<void> {
-  const { name, out } = options;
-  const conditions = { IF_PIN: !options.package, IF_LOCAL: !!options.package, IF_GALLERY: options.gallery };
+  const { platform, name, out } = options;
+  const conditions = {
+    IF_MAC: platform === "mac",
+    IF_IOS: platform === "ios",
+    IF_PIN: !options.package,
+    IF_LOCAL: !!options.package,
+    IF_GALLERY: options.gallery,
+  };
   const values: Record<string, string> = {
     __NAME__: name,
     __BUNDLE_ID__: options.bundleId,
+    __SCHEME__: name.toLowerCase(),
     __PACKAGE__: options.package ?? "",
     // Only until adopt.ts writes the real one.
     __REVISION__: "0".repeat(40),
@@ -108,7 +126,7 @@ async function generate(options: Options): Promise<void> {
   };
   const fill = (text: string) => text.replace(/__[A-Z_]+?__/g, (key) => values[key] ?? key);
 
-  for (const template of options.gallery ? ["mac", "gallery"] : ["mac"]) {
+  for (const template of ["shared", platform, ...(options.gallery ? ["gallery"] : [])]) {
     const from = join(TEMPLATES, template);
     for (const entry of await readdir(from, { recursive: true, withFileTypes: true })) {
       if (!entry.isFile() || entry.name === ".DS_Store") continue;
@@ -122,7 +140,8 @@ async function generate(options: Options): Promise<void> {
   for (const file of SHARED) await copyFile(join(ROOT, file), join(out, file));
 
   // The order of the imports depends on the app's name.
-  run(out, "swift", "format", "--in-place", "-r", "App", `${name}Kit`);
+  const sources = ["App", "Tests", `${name}Kit`].filter((folder) => existsSync(join(out, folder)));
+  run(out, "swift", "format", "--in-place", "-r", ...sources);
   if (!existsSync(join(out, ".git"))) run(out, "git", "init", "--quiet");
   // The pin and the shared checks read what git tracks.
   run(out, "git", "add", "-A");

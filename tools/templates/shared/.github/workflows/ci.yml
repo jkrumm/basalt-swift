@@ -50,9 +50,11 @@ jobs:
       - name: Check
         run: make check
 
+      # __IF_MAC__
       - name: Draw the windows
         run: make snapshots
 
+      # __END__
       # Also after a failed draw: the pictures drawn so far show which one is missing.
       - name: Upload the pictures
         if: always()

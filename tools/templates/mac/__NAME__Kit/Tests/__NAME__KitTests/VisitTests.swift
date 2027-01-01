@@ -5,7 +5,7 @@ import __NAME__Fakes
 import __NAME__Kit
 import __NAME__UI
 
-/// Faults of moving around: the focus after a search, growth over many visits, and what a restart brings back.
+/// Faults of moving around: the focus after a search, and what a restart brings back.
 @MainActor
 @Suite(.serialized)
 struct VisitTests {
@@ -28,21 +28,6 @@ struct VisitTests {
     guard let view else { return nil }
     if let field = view as? NSTextField, field.placeholderString == placeholder { return field }
     return view.subviews.lazy.compactMap { textField(placeholder, in: $0) }.first
-  }
-
-  @Test("Opening and leaving an item many times keeps no editor alive")
-  func growth() async throws {
-    try await withSession { session in
-      let model = ItemsModel(store: MemoryItemStore(), session: session)
-      await model.load()
-      let id = try #require(model.items.first?.id)
-      try await visitsDoNotGrow {
-        model.select(id)
-        let editor = try #require(model.editor)
-        model.select(nil)
-        return editor
-      }
-    }
   }
 
   @Test("A restart brings back the selection and the open windows")

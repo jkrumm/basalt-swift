@@ -3,6 +3,9 @@ parent_config: .swiftlint.base.yml
 
 included:
   - App
+# __IF_IOS__
+  - Tests
+# __END__
   - __NAME__Kit/Package.swift
   - __NAME__Kit/Sources
   - __NAME__Kit/Tests

@@ -57,6 +57,7 @@ library. `HostedView`, which most of them need, and everything that takes one is
 
 | Rule | Check |
 |-|-|
+| A screen fits the smallest iPhone, in light, dark and with large text. | `SnapshotVariants` in a test the app hosts |
 | The scale is read from the window or the environment, never written down. | no check |
 | A picture shown 1:1 has one image pixel per device pixel. | no check |
 | No decode and no thumbnail work on the main actor. | no check |

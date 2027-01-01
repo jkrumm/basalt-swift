@@ -1,0 +1,102 @@
+# XcodeGen spec: `make test` and `make app` write __NAME__.xcodeproj and Info.plist, both ignored by git. Edit this file,
+# not those.
+name: __NAME__
+options:
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+
+packages:
+  __NAME__Kit:
+    path: __NAME__Kit
+  basalt-swift:
+    # __IF_PIN__
+    # Pinned by commit, here and in __NAME__Kit/Package.swift. basalt-swift's tools/adopt.ts moves both.
+    url: https://github.com/jkrumm/basalt-swift
+    revision: __REVISION__
+    # __IF_LOCAL__
+    path: "__PACKAGE__"
+    # __END__
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    GCC_TREAT_WARNINGS_AS_ERRORS: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    # Signed for the simulator only, which takes any signature. A device needs a team, and that is never committed.
+    CODE_SIGN_IDENTITY: "-"
+
+targets:
+  __NAME__:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: __NAME__Kit
+        products: [__NAME__Kit, __NAME__UI]
+      - package: basalt-swift
+        products: [BasaltUI]
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: __NAME__
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # __SCHEME__://item/<id> opens an item (ItemLink).
+        CFBundleURLTypes:
+          - CFBundleURLName: __BUNDLE_ID__
+            CFBundleURLSchemes: [__SCHEME__]
+        # The first use of the camera, the microphone or the photos needs its reason here, such as
+        # NSCameraUsageDescription, or the system ends the app. PrivacyInfo.xcprivacy lists the APIs Apple asks about.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: __BUNDLE_ID__
+
+  # Hosted by the app: the pictures need a window.
+  __NAME__Tests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests/Unit]
+    dependencies:
+      - target: __NAME__
+      - package: __NAME__Kit
+        products: [__NAME__Kit, __NAME__UI, __NAME__Fakes]
+      - package: basalt-swift
+        products: [BasaltUITesting]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: __BUNDLE_ID__.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+  __NAME__UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests/UI]
+    dependencies:
+      - target: __NAME__
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: __BUNDLE_ID__.uitests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  __NAME__:
+    build:
+      targets:
+        __NAME__: all
+    test:
+      targets:
+        - package: __NAME__Kit/__NAME__KitTests
+        - __NAME__Tests
+        - __NAME__UITests
+      language: en
+      region: US

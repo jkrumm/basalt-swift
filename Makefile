@@ -59,8 +59,10 @@ test: ## run the Swift tests on the Mac
 	  $${FACTORY_JUNIT_DIR:+--xunit-output "$$FACTORY_JUNIT_DIR/test-timed.xml"}'
 
 # It builds a whole second app, so it is no part of `check`; CI runs it when the starter or the package changed.
-starter-check: install ## make the gallery app on this checkout, run its gate and draw every component
-	bun tools/starter-check.ts
+# PLATFORM=ios boots a simulator.
+PLATFORM ?= mac
+starter-check: install ## make the gallery app on this checkout (PLATFORM=mac or ios), run its gate and draw every component
+	bun tools/starter-check.ts --$(PLATFORM)
 
 tokens: install ## export the pinned basalt-ui's tokens again and rewrite the Swift file
 	cd tools && bun run export

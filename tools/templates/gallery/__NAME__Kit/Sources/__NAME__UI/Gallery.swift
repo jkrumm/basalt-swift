@@ -126,7 +126,11 @@ public enum Gallery {
         space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
     else { return nil }
     for (index, color) in colors.enumerated() {
+      // __IF_MAC__
       context.setFillColor(NSColor(color).cgColor)
+      // __IF_IOS__
+      context.setFillColor(UIColor(color).cgColor)
+      // __END__
       context.fill(CGRect(x: index % 2 * side, y: index / 2 * side, width: side, height: side))
     }
     return context.makeImage()
@@ -143,7 +147,11 @@ public struct GalleryEntryView: View {
 
   public var body: some View {
     VStack(alignment: .leading, spacing: Theme.Spacing.sm) {
+      // __IF_MAC__
       Text(entry.id).macFont(.caption).foregroundStyle(Theme.Ink.muted)
+      // __IF_IOS__
+      Text(entry.id).themeFont(.caption).foregroundStyle(Theme.Ink.muted)
+      // __END__
       entry.view
     }
     .frame(maxWidth: .infinity, alignment: .leading)
@@ -152,6 +160,7 @@ public struct GalleryEntryView: View {
   }
 }
 
+// __IF_MAC__
 /// The gallery window: the names, and the selected component. One at a time, because some take the focus or the toolbar.
 public struct GalleryView: View {
   @State private var selection: GalleryEntry.ID? = Gallery.entries.first?.id
@@ -171,3 +180,21 @@ public struct GalleryView: View {
     }
   }
 }
+// __IF_IOS__
+/// The names, and each component on a screen of its own, because some take the focus or the toolbar.
+public struct GalleryView: View {
+  public init() {}
+
+  public var body: some View {
+    List(Gallery.entries) { entry in
+      NavigationLink(entry.id) {
+        ScrollView { GalleryEntryView(entry: entry) }.background(Theme.Surface.background)
+      }
+      .listRowBackground(Theme.Surface.panel)
+    }
+    .scrollContentBackground(.hidden)
+    .background(Theme.Surface.background)
+    .navigationTitle("Gallery")
+  }
+}
+// __END__

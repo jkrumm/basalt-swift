@@ -7,8 +7,8 @@ export is filed on basalt-ui, never worked around here.
 - Apple's controls with basalt colours, type and spacing; no control is redrawn.
 - Apps pin this package by commit, so a red master reaches nobody.
 - Conventional commits with an empty scope, straight to `master`.
-- `make check` is the gate and what CI runs. The tests run on the Mac only, so its `build-ios` step is the one that compiles
-  the UIKit side.
+- `make check` is the gate and boots no simulator. Its tests run on the Mac only, and its `build-ios` step compiles the
+  UIKit side. `make starter-check PLATFORM=ios` is what draws and tests the iPhone side.
 - `make lint` runs swift format, the pinned SwiftLint and `basalt-swift-standard check`; `.swiftlint.base.yml` and
   `.swift-format` come from `basalt-config` (`basalt-swift-standard write`), so paths and exceptions go into `.swiftlint.yml`.
 - A lint excuse is one line with its reason: `// swiftlint:disable:next <rule> - <reason>`.
@@ -31,17 +31,22 @@ export is filed on basalt-ui, never worked around here.
 - AppKit answers `canBecomeMain` with no for a minimised window, so `WindowCoordinator` judges that one by its kind.
 - `tools/adopt.ts` moves an app's pin and copies `rules/apple-ui.md` into it. It reads the pins in place (`tools/src/pins.ts`)
   and replaces the revision alone; the README's Makefile check is what an app's CI runs, and a test runs it.
-- `tools/new.ts` makes a new Mac app from `tools/templates/`; what it makes belongs to that app and is never written again.
-  A component needs an entry in the gallery template, or `make check` fails. `make starter-check` makes that app, runs its
-  gate and draws every component; it builds for minutes, so it is no part of `make check`, and CI runs it as `starter`.
+- `tools/new.ts` makes a new Mac or iPhone app from `tools/templates/`; what it makes belongs to that app and is never
+  written again. What both kinds have stands once in `templates/shared`, with `__IF_MAC__` and `__IF_IOS__` around a
+  difference. A component needs an entry in the gallery template, or `make check` fails.
+- `make starter-check` makes that app, runs its gate and draws every component; `PLATFORM=ios` does it for the iPhone, on
+  an existing simulator. It builds for minutes, so it is no part of `make check`, and CI runs it as `starter` and
+  `starter-ios`. The pictures stay in `.build/starter-snapshots/`.
+- A test of the iPhone side of `BasaltUITesting` stands under `#if os(iOS)` in `Tests/BasaltUITestingTests` and in
+  `PHONE_TESTS` of `tools/starter-check.ts`, which runs it inside the app it makes.
 - `BasaltCore` holds the theme and the status views for a small app: it gets no resource beyond its strings and depends on
   nothing here. `BasaltUI` re-exports it, and shared internals between the two are `package`.
 - Views use `Theme`, not `BasaltTokens` or a literal. `Spacing.swift` is written by hand: the export has no such steps.
 - The floors are macOS 15 and iOS 26. Glass goes through `themeGlass` and `themeGlassButton`: `ThemeGlass.swift` is the
   only file that asks for the system version.
 - AppKit hands out no high-contrast appearance by name, so a test can check which value is chosen, not the drawing.
-- `ImageRenderer` draws no system glass, and a picture from `BasaltUITesting` only approximates it (labels in their color,
-  no glass shape): look at glass in a running app.
+- `ImageRenderer` draws no system glass, and a Mac picture from `BasaltUITesting` only approximates it (labels in their
+  color, no glass shape): look at it in a running app. The iPhone pictures show the real glass.
 - `Sources/BasaltUITesting` imports neither Testing nor XCTest: an app's snapshot build links the module, so a helper
   throws `HelperFailure`. Private AppKit names stand only in `SnapshotAppKit.swift`, and a missing one must change nothing.
 - A test helper is tested twice in `Tests/BasaltUITestingTests`: on a view that passes and on a broken one it must catch.

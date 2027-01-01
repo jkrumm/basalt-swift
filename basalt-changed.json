@@ -6,6 +6,12 @@
         "tools/", "Sources/", "Package.swift", "Makefile", "LICENSE", ".swiftlint.base.yml", ".swift-format",
         ".github/workflows/ci.yml", "basalt-changed.json"
       ]
+    },
+    "starter-ios": {
+      "reads": [
+        "tools/", "Sources/", "Tests/BasaltUITestingTests/", "Package.swift", "Makefile", "LICENSE",
+        ".swiftlint.base.yml", ".swift-format", ".github/workflows/ci.yml", "basalt-changed.json"
+      ]
     }
   }
 }

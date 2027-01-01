@@ -2,32 +2,12 @@
   import AppKit
   import SwiftUI
 
-  public enum SnapshotAppearance: String, CaseIterable, Sendable {
-    case light, dark
-  }
-
   /// What the view sits in.
   public enum SnapshotSurface: Sendable {
     /// A titled window; the picture includes its title bar and toolbar.
     case window
     /// A menu bar popover: no title bar, the content on a rounded plate that the renderer draws.
     case popover
-  }
-
-  /// Why there is no picture. A picture that shows nothing or cuts its content off counts as none.
-  public enum SnapshotError: Error, Equatable, CustomStringConvertible {
-    case noImage
-    case singleColor
-    case tooWide(content: CGFloat, window: CGFloat)
-
-    public var description: String {
-      switch self {
-      case .noImage: "no image: the view has no size or could not be encoded"
-      case .singleColor: "single colour: the view drew nothing"
-      case .tooWide(let content, let window):
-        "too wide: the content needs \(Int(content.rounded(.up))) pt, the window has \(Int(window))"
-      }
-    }
   }
 
   /// Draws a SwiftUI view in a real window far off screen and reads it back as a 2x PNG. A window, not `ImageRenderer`,

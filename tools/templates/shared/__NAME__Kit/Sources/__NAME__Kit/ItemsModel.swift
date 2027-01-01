@@ -16,6 +16,12 @@ public final class ItemsModel {
   public private(set) var editor: ItemEditor?
   /// Why the last new item was not added.
   public private(set) var addFailure: String?
+  // __IF_IOS__
+  /// A link named an item that is not there.
+  public private(set) var isLinkBroken = false
+  /// A link that came before the items were read.
+  private var waitingLink: ItemLink?
+  // __END__
   public var searchText = ""
   public private(set) var isSearching = false
 
@@ -45,6 +51,9 @@ public final class ItemsModel {
       items = try await store.load()
       phase = .ready
       select(session.selection)
+      // __IF_IOS__
+      if let waitingLink { open(waitingLink) }
+      // __END__
     } catch {
       phase = .failed(error.localizedDescription)
     }
@@ -58,6 +67,23 @@ public final class ItemsModel {
     session.selection = selection
   }
 
+  // __IF_IOS__
+  /// Opens the item of a link, which wins over the one of the last run.
+  public func open(_ link: ItemLink) {
+    guard phase == .ready else {
+      waitingLink = link
+      return
+    }
+    waitingLink = nil
+    isLinkBroken = !items.contains { $0.id == link.id }
+    if !isLinkBroken { select(link.id) }
+  }
+
+  public func dismissBrokenLink() {
+    isLinkBroken = false
+  }
+
+  // __END__
   public func add() async {
     let item = Item(title: "New item")
     do {

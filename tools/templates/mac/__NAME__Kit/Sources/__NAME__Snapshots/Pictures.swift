@@ -1,6 +1,5 @@
 import BasaltApp
 import BasaltUITesting
-import Foundation
 import SwiftUI
 import __NAME__Fakes
 import __NAME__Kit
@@ -14,27 +13,27 @@ enum Pictures {
     case .popover:
       [
         SnapshotVariant("popover", width: 280, surface: .popover) {
-          PopoverView(model: await model(), open: { _ in }, quit: {}).appRoot()
+          PopoverView(model: await ItemsModel.inMemory(), open: { _ in }, quit: {}).appRoot()
         }
       ]
     case .main:
       [
-        main("main") { await model { $0.select($0.items.first?.id) } },
-        main("main-empty") { await model(MemoryItemStore([])) },
+        main("main") { await ItemsModel.inMemory { $0.select($0.items.first?.id) } },
+        main("main-empty") { await ItemsModel.inMemory(MemoryItemStore([])) },
         main("main-search") {
-          await model {
+          await ItemsModel.inMemory {
             $0.startSearch()
             $0.searchText = "book"
           }
         },
         main("main-not-saved") {
-          await model(MemoryItemStore(refusesSave: true)) {
+          await ItemsModel.inMemory(MemoryItemStore(refusesSave: true)) {
             $0.select($0.items.first?.id)
             $0.editor?.draft.title = "Welcome back"
             _ = await $0.flush()
           }
         },
-        main("main-unreadable") { await model(MemoryItemStore(refusesLoad: true)) },
+        main("main-unreadable") { await ItemsModel.inMemory(MemoryItemStore(refusesLoad: true)) },
       ]
     case .settings:
       [
@@ -57,18 +56,5 @@ enum Pictures {
     SnapshotVariant(name, width: 820, smallestWidth: 560, height: 420, title: "__NAME__") {
       MainView(model: await model()).appRoot()
     }
-  }
-
-  private static func model(
-    _ store: MemoryItemStore = MemoryItemStore(), prepare: @MainActor (ItemsModel) async -> Void = { _ in }
-  ) async -> ItemsModel {
-    // A domain of its own for each picture, which nothing outlives.
-    let suite = "snapshot-\(UUID().uuidString)"
-    let defaults = UserDefaults(suiteName: suite) ?? .standard
-    defer { defaults.removePersistentDomain(forName: suite) }
-    let model = ItemsModel(store: store, session: Session(defaults: defaults))
-    await model.load()
-    await prepare(model)
-    return model
   }
 }

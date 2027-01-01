@@ -187,7 +187,7 @@ To serve your own HTML, write a `WebIslandPageSource`, which gives each page its
 
 ## Snapshots
 
-Your app can draw its Mac views to PNG files without showing a window, and the run fails when a picture is empty or cut off. Link `BasaltUITesting` (macOS only) to tests or a separate snapshot build, never the release; `App --ui-snapshot <dir>` writes each listed view as 2x PNGs, light and dark, at normal and smallest width, without taking focus. It exits 1 if any picture failed, otherwise 0 (without the flag, the app starts normally); for one picture, as in a test, use `SnapshotRenderer`: `settle()`, `png()` (throws `SnapshotError`), `close()`.
+Your app can draw its Mac views to PNG files without showing a window, and the run fails when a picture is empty or cut off. Link `BasaltUITesting` to tests or a separate snapshot build, never the release; `App --ui-snapshot <dir>` writes each listed view as 2x PNGs, light and dark, at normal and smallest width, without taking focus. It exits 1 if any picture failed, otherwise 0 (without the flag, the app starts normally); for one picture, as in a test, use `SnapshotRenderer`: `settle()`, `png()` (throws `SnapshotError`), `close()`.
 
 ```swift
 import BasaltUITesting
@@ -208,6 +208,8 @@ enum SnapshotEntry {
 
 Glass is approximated: its labels keep their real colour, but the glass shape is missing and the sidebar sits on a flat panel, so check glass in the running app. Web content such as `WebIsland` stays blank.
 
+The same list of views also gives iPhone app pictures, drawn by the simulator. Call `SnapshotVariants([...]).write(to:)` in a unit test your app hosts; it returns how many pictures failed. Each view gives four PNGs: light, dark, light at 375 pt (the smallest iPhone) and light with large text. The system draws the window, so controls and glass look as in the app. Empty pictures and too-wide views fail, even inside lists or navigation stacks. `SnapshotVariant("settings", height: 874) { SettingsView() }` draws a whole screen; without `height`, pictures fit their content.
+
 ## Tests
 
 `BasaltUITesting` has test helpers for faults that compilers and ordinary tests miss. They throw `HelperFailure` and work with any test library. Link them only into test or snapshot builds, never a release.
@@ -223,15 +225,20 @@ Glass is approximated: its labels keep their real colour, but the glass shape is
 
 [rules/apple-ui.md](rules/apple-ui.md) lists the rules your app can copy, each with its check or "no check". A test that uses a live window, checks focus or motion, or waits with a limit runs alone, not beside other suites.
 
-## Starting a Mac app
+## Starting an app
 
-Run `tools/new.ts` in a basalt-swift checkout to make a Mac app that already passes its own checks, so your first hour goes into the app itself. It refuses a non-empty output folder or a name that isn't a Swift type name.
+One command makes a Mac or an iPhone app that already passes its own checks, so your first hour goes into the app itself. Run `tools/new.ts` in a basalt-swift checkout with `--mac` or `--ios`. It refuses a non-empty output folder and a name that is no Swift type name.
 
 ```sh
 bun tools/new.ts MyApp --mac --bundle-id com.example.myapp --out ../my-app
+bun tools/new.ts MyApp --ios --bundle-id com.example.myapp --out ../my-app
 ```
 
-The macOS 26 app has a menu bar popover, a list-and-detail main window and settings; the last window, selection and size survive restarts. You get a tested local model/logic package, a `make check` gate, `make snapshots` window pictures and CI. Files are staged, uncommitted and yours: basalt-swift never rewrites its template files. Signing values come from the environment. `--gallery` adds a window showing every component; `--package <path>` replaces the pinned basalt-swift commit with a local checkout.
+The macOS 26 app has a menu bar popover, a list-and-detail main window and settings; the last window, selection and size survive restarts. You get a tested local model/logic package, a `make check` gate, `make snapshots` window pictures and CI.
+
+The iOS 26 app has a list with search, a detail and settings. The open detail comes back after a restart, and a link to an item wins over it. Both apps share one tested local package for model and logic. On iOS, `make check` runs the tests, draws every view and runs Apple's accessibility audit in one step on an existing simulator. Signing for phones isn't set up: choose your team in Xcode.
+
+Files are staged, uncommitted and yours: basalt-swift never rewrites its template files. Signing values come from the environment. `--gallery` adds a window or screen showing every component; `--package <path>` replaces the pinned basalt-swift commit with a local checkout.
 
 ## Updating an app
 
