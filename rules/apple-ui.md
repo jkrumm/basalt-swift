@@ -19,7 +19,8 @@ library. `HostedView`, which most of them need, and everything that takes one is
 | Rule | Check |
 |-|-|
 | Closing a search, sheet or palette returns the keyboard focus to where it was. | `focusReturns(in:open:close:)` |
-| Animate with `basaltAnimation`, not `withAnimation` or `.animation`, so motion stands still under Reduce Motion. | `MotionProbe.expectStill` with `reduceMotion(forTesting:)` |
+| Animate with `basaltAnimation`, not `.animation`, so motion stands still under Reduce Motion. | `MotionProbe.expectStill` with `reduceMotion(forTesting:)` |
+| In an action, animate with `withBasaltAnimation`, not `withAnimation`. It reads the system's setting, which `reduceMotion(forTesting:)` does not set. | SwiftLint `raw_animation` |
 | A change that turns round halfway does not jump: one view identity through the animation. | `MotionProbe.expectNoJump` |
 | Selection and navigation move with one spring, `Theme.Motion.selection`. | no check |
 

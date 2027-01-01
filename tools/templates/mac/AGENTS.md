@@ -14,7 +14,7 @@ A menu bar app for macOS 26 with a main window and a Settings window, on basalt-
   a resizable window also gets `.keepsFrame(of:)`, or its size is lost at a restart.
 - An edit goes through `ItemEditor`: a failed save keeps the input, also after the user has selected another item.
 - A file that cannot be read is an error on screen, never an empty list, and nothing is written over it.
-- Views use `Theme`; motion goes through `basaltAnimation`.
+- Views use `Theme`; motion goes through `basaltAnimation` or `withBasaltAnimation`.
 - `__NAME__.xcodeproj` and `Info.plist` are generated from `project.yml` and not committed.
 - No team id, certificate name or profile in a file: signing comes from the environment (`SIGNING` in the Makefile).
 # __IF_PIN__

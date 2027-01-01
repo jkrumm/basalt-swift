@@ -142,7 +142,7 @@ import Testing
     }
   }
 
-  /// The animation a change of `value` runs with below `basaltAnimation`, the only one a component may use.
+  /// The animation a change runs with below `basaltAnimation` and inside `withBasaltAnimation`.
   @MainActor
   struct ReducedMotionTests {
     private final class Seen {
@@ -176,6 +176,45 @@ import Testing
       host.layoutSubtreeIfNeeded()
       RunLoop.current.run(mode: .default, before: Date(timeIntervalSinceNow: 0.05))
       return seen.animations
+    }
+
+    @Observable
+    final class Model {
+      var value = 0
+    }
+
+    private struct Observed: View {
+      let model: Model
+      let seen: Seen
+
+      var body: some View {
+        Probe(value: model.value, seen: seen)
+      }
+    }
+
+    private func actionAnimations(_ animation: Animation?, reduceMotion: Bool) -> [Animation] {
+      let seen = Seen()
+      let model = Model()
+      let host = NSHostingView(rootView: Observed(model: model, seen: seen))
+      let window = NSWindow(
+        contentRect: NSRect(x: 0, y: 0, width: 100, height: 40), styleMask: [.borderless], backing: .buffered,
+        defer: false)
+      window.contentView = host
+      host.layoutSubtreeIfNeeded()
+      let system = Theme.Motion.systemReducesMotion
+      defer { Theme.Motion.systemReducesMotion = system }
+      Theme.Motion.systemReducesMotion = { reduceMotion }
+      withBasaltAnimation(animation) { model.value = 1 }
+      host.layoutSubtreeIfNeeded()
+      RunLoop.current.run(mode: .default, before: Date(timeIntervalSinceNow: 0.05))
+      return seen.animations
+    }
+
+    @Test("withBasaltAnimation passes no animation under Reduce Motion, or when given none")
+    func stillAction() {
+      #expect(actionAnimations(Theme.Motion.selection, reduceMotion: false).contains(Theme.Motion.selection))
+      #expect(actionAnimations(Theme.Motion.selection, reduceMotion: true).isEmpty)
+      #expect(actionAnimations(nil, reduceMotion: false).isEmpty)
     }
 
     @Test("Nothing animates under Reduce Motion")
