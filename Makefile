@@ -4,6 +4,8 @@ SWIFT_FILES := Package.swift Sources Tests
 SWIFT_STANDARD := bun tools/node_modules/basalt-config/src/swift/cli.ts
 # SwiftPM starts one compiler per core, about 0.5 GiB each; three keep a cold build under 2 GiB on a shared host.
 SWIFT_JOBS ?= 3
+# The consumer app builds this package from source as well: three xcodebuild jobs peak over this step's 2048 MiB budget on the mini (measured cold, 2.0-2.3 GiB), two stay under (1.4-1.9 GiB).
+CONSUMER_JOBS ?= 2
 # Package.swift makes warnings errors only under this variable: a dependent app's build must not set it.
 STRICT := BASALT_STRICT=1
 
@@ -62,7 +64,7 @@ test: ## run the Swift tests on the Mac
 
 # The only build that sees the package as an app does. It builds all of it again, so CI runs it beside the starter.
 consumer-check: ## build a small app that depends on this checkout, with xcodebuild
-	$(call slot,consumer-check) bun tools/consumer-check.ts
+	$(call slot,consumer-check) env CONSUMER_JOBS=$(CONSUMER_JOBS) bun tools/consumer-check.ts
 
 # It builds a whole second app, so it is no part of `check`; CI runs it when the starter or the package changed.
 # PLATFORM=ios boots a simulator.

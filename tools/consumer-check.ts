@@ -8,6 +8,8 @@ import { dirname, join } from "node:path";
 
 const ROOT = join(import.meta.dir, "..");
 const PRODUCTS = ["BasaltCore", "BasaltUI", "BasaltApp", "BasaltUITesting"];
+// The Makefile's CONSUMER_JOBS: an xcodebuild with no limit starts a compiler per core, and each takes about 0.5 GiB.
+const JOBS = process.env.CONSUMER_JOBS ?? "2";
 
 function run(cwd: string, ...command: string[]): string {
   const done = Bun.spawnSync(command, { cwd, stdout: "pipe", stderr: "pipe" });
@@ -52,7 +54,7 @@ let package = Package(
   const log = run(
     app, "xcodebuild", "-scheme", "Consumer", "-destination", "platform=macOS",
     "-derivedDataPath", join(folder, "derived"), "-clonedSourcePackagesDirPath", join(folder, "packages"),
-    "-disablePackageRepositoryCache", "build",
+    "-disablePackageRepositoryCache", "-jobs", JOBS, "build",
   );
   // Without this the build proves nothing: a package built as a local one keeps its warnings.
   if (!log.includes("-suppress-warnings")) throw new Error("the package was not built as a remote dependency");
