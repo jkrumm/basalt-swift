@@ -1,5 +1,11 @@
 {
   "parts": {
-    "check": { "ignore": ["docs/", "*.md", "!rules/"] }
+    "check": { "ignore": ["docs/", "*.md", "!rules/", "!tools/templates/"] },
+    "starter": {
+      "reads": [
+        "tools/", "Sources/", "Package.swift", "Makefile", "LICENSE", ".swiftlint.base.yml", ".swift-format",
+        ".github/workflows/ci.yml", "basalt-changed.json"
+      ]
+    }
   }
 }

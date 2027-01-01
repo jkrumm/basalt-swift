@@ -219,6 +219,16 @@ Glass is approximated: its labels keep their real colour, but the glass shape is
 
 [rules/apple-ui.md](rules/apple-ui.md) lists the rules your app can copy, each with its check or "no check".
 
+## Starting a Mac app
+
+Run `tools/new.ts` in a basalt-swift checkout to make a Mac app that already passes its own checks, so your first hour goes into the app itself. It refuses a non-empty output folder or a name that isn't a Swift type name.
+
+```sh
+bun tools/new.ts MyApp --mac --bundle-id com.example.myapp --out ../my-app
+```
+
+The macOS 26 app has a menu bar popover, a list-and-detail main window and settings; the last window, selection and size survive restarts. You get a tested local model/logic package, a `make check` gate, `make snapshots` window pictures and CI. Files are staged, uncommitted and yours: basalt-swift never rewrites its template files. Signing values come from the environment. `--gallery` adds a window showing every component; `--package <path>` replaces the pinned basalt-swift commit with a local checkout.
+
 ## Updating an app
 
 To move your app to a new basalt-swift version and get the matching agent rules, run `tools/adopt.ts` in a basalt-swift checkout:

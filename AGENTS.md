@@ -30,6 +30,9 @@ export is filed on basalt-ui, never worked around here.
 - AppKit answers `canBecomeMain` with no for a minimised window, so `WindowCoordinator` judges that one by its kind.
 - `tools/adopt.ts` moves an app's pin and copies `rules/apple-ui.md` into it. It reads the pins in place (`tools/src/pins.ts`)
   and replaces the revision alone; the README's Makefile check is what an app's CI runs, and a test runs it.
+- `tools/new.ts` makes a new Mac app from `tools/templates/`; what it makes belongs to that app and is never written again.
+  A component needs an entry in the gallery template, or `make check` fails. `make starter-check` makes that app, runs its
+  gate and draws every component; it builds for minutes, so it is no part of `make check`, and CI runs it as `starter`.
 - Views use `Theme`, not `BasaltTokens` or a literal. `Spacing.swift` is written by hand: the export has no such steps.
 - The floors are macOS 15 and iOS 26. Glass goes through `themeGlass` and `themeGlassButton`: `ThemeGlass.swift` is the
   only file that asks for the system version.

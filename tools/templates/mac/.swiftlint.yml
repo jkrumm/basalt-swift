@@ -1,0 +1,8 @@
+# The base is basalt-config's (basalt-swift-standard write); only this app's paths and exceptions are here.
+parent_config: .swiftlint.base.yml
+
+included:
+  - App
+  - __NAME__Kit/Package.swift
+  - __NAME__Kit/Sources
+  - __NAME__Kit/Tests

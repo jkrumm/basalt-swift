@@ -8,7 +8,7 @@ SWIFT_JOBS ?= 4
 # On a host with the factory a heavy step waits for one of its slots (--mac: it needs macOS); elsewhere it runs bare.
 slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --mac --name "basalt-swift $(1)" --,)
 
-.PHONY: help check install drift check-tools check-web web-build web-install lint build build-ios test tokens format
+.PHONY: help check install drift check-tools check-web web-build web-install lint build build-ios test starter-check tokens format
 
 help: ## print the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -57,6 +57,10 @@ test: ## run the Swift tests on the Mac
 	  $${FACTORY_JUNIT_DIR:+--xunit-output "$$FACTORY_JUNIT_DIR/test.xml"} \
 	  && swift test --no-parallel -j $(SWIFT_JOBS) --filter "$(TIMED_TESTS)" \
 	  $${FACTORY_JUNIT_DIR:+--xunit-output "$$FACTORY_JUNIT_DIR/test-timed.xml"}'
+
+# It builds a whole second app, so it is no part of `check`; CI runs it when the starter or the package changed.
+starter-check: install ## make the gallery app on this checkout, run its gate and draw every component
+	bun tools/starter-check.ts
 
 tokens: install ## export the pinned basalt-ui's tokens again and rewrite the Swift file
 	cd tools && bun run export

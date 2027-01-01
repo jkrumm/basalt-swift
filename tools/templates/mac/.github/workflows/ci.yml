@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its stale run; every commit of the default branch keeps its verdict.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # A change of prose alone takes no Mac. When this job fails, check runs.
+  select:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { contents: read, actions: read }
+    outputs:
+      check: ${{ steps.select.outputs.check }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: __BUN__
+      - id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bunx --package basalt-config@__BASALT_CONFIG__ basalt-changed select --workflow ci.yml >> "$GITHUB_OUTPUT"
+
+  check:
+    needs: select
+    if: ${{ !cancelled() && (needs.select.result != 'success' || needs.select.outputs.check != 'false') }}
+    runs-on: macos-26 # pinned image; macos-latest drifts
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_26.6.app
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: __BUN__
+
+      - name: Check
+        run: make check
+
+      - name: Draw the windows
+        run: make snapshots
+
+      # Also after a failed draw: the pictures drawn so far show which one is missing.
+      - name: Upload the pictures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: snapshots
+          path: .build/snapshots
+          retention-days: 7
+          include-hidden-files: true

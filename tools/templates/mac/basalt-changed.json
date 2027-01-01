@@ -1,0 +1,5 @@
+{
+  "parts": {
+    "check": { "ignore": ["docs/", "*.md", "!.claude/rules/"] }
+  }
+}

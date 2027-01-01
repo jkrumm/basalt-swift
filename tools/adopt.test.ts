@@ -246,3 +246,11 @@ test("the README's shell check passes on adopted pins and catches a wrong line",
   await put(dir, RULES, rules.replace(/^basalt-swift: .*\n/m, ""));
   expect(make()).not.toBe(0);
 });
+
+test("the pin check of a new app is the README's", async () => {
+  const readme = await readFile(join(import.meta.dir, "..", "README.md"), "utf8");
+  const makefile = await readFile(join(import.meta.dir, "templates/mac/Makefile"), "utf8");
+  const recipe = readme.match(/```make\nbasalt-pin:\n([\s\S]*?)```/)?.[1];
+  expect(recipe).toStartWith("\t@");
+  expect(makefile).toContain(`\nbasalt-pin: ## the basalt-swift pins and the agent rules name one commit\n${recipe}`);
+});
