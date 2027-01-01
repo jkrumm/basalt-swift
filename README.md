@@ -221,7 +221,7 @@ Glass is approximated: its labels keep their real colour, but the glass shape is
 - `accessibilityFindings(in:)` (Mac): lists unnamed actionable elements and those under 24 pt.
 - `MotionProbe`, with `.motionProbe(_:value:)`: `expectNoJump(distance:)` checks a reversed animation; `expectStill(at:)`, with `.reduceMotion(forTesting:)`, checks Reduce Motion.
 
-[rules/apple-ui.md](rules/apple-ui.md) lists the rules your app can copy, each with its check or "no check".
+[rules/apple-ui.md](rules/apple-ui.md) lists the rules your app can copy, each with its check or "no check". A test that uses a live window, checks focus or motion, or waits with a limit runs alone, not beside other suites.
 
 ## Starting a Mac app
 

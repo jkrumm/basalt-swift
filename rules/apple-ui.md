@@ -47,6 +47,12 @@ library. `HostedView`, which most of them need, and everything that takes one is
 | A screen's start has a request budget. | no check: the app's own fake counts them |
 | A change the user sees once writes the observed property once. | `changes(of:during:)` |
 
+## Running the tests
+
+| Rule | Check |
+|-|-|
+| A test that uses a live window (`HostedView`), checks focus or motion, or waits with a limit runs alone, because beside other suites its windows and timers fail at random: name its suites in a list and run that list apart from the rest with `swift test --no-parallel --filter`, as basalt-swift's `TIMED_TESTS` does. | no check |
+
 ## Pictures
 
 | Rule | Check |
