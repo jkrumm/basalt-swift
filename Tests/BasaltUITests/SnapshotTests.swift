@@ -100,6 +100,16 @@
       #expect(pixels.contains(where: \.isLight))
     }
 
+    @Test("A glass button leaves the rest of its view in the picture")
+    func besideGlassButton() async throws {
+      let view = HStack {
+        Color.red.frame(width: 40, height: 40)
+        Button("Glass") {}.themeGlassButton()
+      }
+      let pixels = try await picture("beside-glass", view, height: 80)
+      #expect(pixels.contains { $0.red - max($0.green, $0.blue) > 0.4 })
+    }
+
     @Test("Without a height the window is as tall as its content")
     func contentHeight() async throws {
       let text = Text(String(repeating: "Some words that wrap. ", count: 12))

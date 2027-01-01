@@ -38,6 +38,7 @@
     private static let panelName = "Container"
     private static let backdropName = "BlurryAlleywayView"
     private static let sidebarName = "SidebarStyleContext"
+    private static let glassFilterName = "glassBackground"
     private static let panelRadius: CGFloat = 18
 
     let window: NSWindow
@@ -71,19 +72,34 @@
     /// The view as `cacheDisplay` draws it, with the labels that lie on glass in their real color.
     private func draw(_ view: NSView) -> NSBitmapImageRep? {
       guard let bitmap = NSBitmapImageRep.empty(size: view.bounds.size) else { return nil }
-      let labels = view.layer.map(VibrantLabel.all) ?? []
       CATransaction.begin()
       CATransaction.setDisableActions(true)
+      let glass = view.layer.map(Self.glassLayers) ?? []
+      for layer in glass { layer.isHidden = true }
+      let labels = view.layer.map(VibrantLabel.all) ?? []
       for label in labels { label.layer.isHidden = true }
       window.effectiveAppearance.performAsCurrentDrawingAppearance {
         view.cacheDisplay(in: view.bounds, to: bitmap)
       }
       for label in labels { label.layer.isHidden = false }
-      CATransaction.commit()
       bitmap.draw(in: window.effectiveAppearance) { context in
         for label in labels { label.draw(in: context) }
       }
+      for layer in glass { layer.isHidden = false }
+      CATransaction.commit()
       return bitmap
+    }
+
+    /// The glass that SwiftUI draws with layers alone, behind a glass button and its label. While one is visible,
+    /// `cacheDisplay` leaves out everything else that the same view draws.
+    private static func glassLayers(in root: CALayer) -> [CALayer] {
+      (root.sublayers ?? []).flatMap { layer in
+        guard !layer.isHidden else { return [CALayer]() }
+        let isGlass = (layer.sublayers ?? []).contains { sublayer in
+          (sublayer.filters ?? []).contains { ($0 as? NSObject)?.value(forKey: "name") as? String == glassFilterName }
+        }
+        return isGlass ? [layer] : glassLayers(in: layer)
+      }
     }
 
     private static func name(of view: NSView) -> String { String(describing: type(of: view)) }
