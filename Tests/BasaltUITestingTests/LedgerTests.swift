@@ -99,7 +99,9 @@ struct LedgerTests {
         try await clock.sleep(for: .seconds(3600))
       }
     }
-    defer { tasks.forEach { $0.cancel() } }
+    defer {
+      for task in tasks { task.cancel() }
+    }
     try await clock.started(3)
     await clock.advance(by: .seconds(30))
     #expect(woken == [10, 20, 30])

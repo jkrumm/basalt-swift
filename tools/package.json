@@ -9,7 +9,7 @@
   },
   "devDependencies": {
     "@types/bun": "1.5.0",
-    "basalt-config": "2.6.1",
+    "basalt-config": "2.6.2",
     "basalt-ui": "3.89.0"
   }
 }

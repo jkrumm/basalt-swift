@@ -61,7 +61,9 @@ struct RestartTests {
     }
   }
 
-  @Test("Another address is no link to an item", arguments: ["https://item/1", "__SCHEME__://item/1", "__SCHEME__://item"])
+  @Test(
+    "Another address is no link to an item",
+    arguments: ["https://item/1", "__SCHEME__://item/1", "__SCHEME__://item"])
   func otherAddress(text: String) throws {
     #expect(ItemLink(try #require(URL(string: text))) == nil)
   }

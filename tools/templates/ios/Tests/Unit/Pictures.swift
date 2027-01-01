@@ -25,7 +25,7 @@ enum Pictures {
       },
       SnapshotVariant("settings", height: screen) { SettingsView().appRoot() },
     ]
-    // __IF_GALLERY__
+      // __IF_GALLERY__
       // One for each component, named after it, and the list of them.
       + [SnapshotVariant("screen-gallery", height: screen) { NavigationStack { GalleryView() }.appRoot() }]
       + Gallery.entries.map { entry in

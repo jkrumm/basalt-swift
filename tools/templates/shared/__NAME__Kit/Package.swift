@@ -19,9 +19,9 @@ let package = Package(
   ],
   dependencies: [
     // __IF_PIN__
-    .package(url: "https://github.com/jkrumm/basalt-swift", revision: "__REVISION__")
+    .package(url: "https://github.com/jkrumm/basalt-swift", revision: "__REVISION__"),
     // __IF_LOCAL__
-    .package(name: "basalt-swift", path: "__PACKAGE__")
+    .package(name: "basalt-swift", path: "__PACKAGE__"),
     // __END__
   ],
   targets: [

@@ -1,7 +1,7 @@
+import BasaltUITesting
 import Testing
 
 @testable import BasaltApp
-import BasaltUITesting
 
 @MainActor
 struct LatestWriteTests {
