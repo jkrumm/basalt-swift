@@ -6,7 +6,7 @@ import { publicTypesIn, swiftFiles } from "./src/components";
 
 const ROOT = join(import.meta.dir, "..");
 const MAP = join(import.meta.dir, "node_modules/basalt-ui/platforms.json");
-const COMPONENTS = "BasaltUI/Components/";
+const COMPONENTS = /^Basalt(Core|UI)\/Components\//;
 
 interface Part {
   name: string;
@@ -52,7 +52,7 @@ test("the check passes a real name and catches an invented one", () => {
 test("lists the component files that no entry names", () => {
   const named = new Set(parts.map(({ targets }) => targets.swift.replace(/^twin:/, "")));
   const unnamed = [...files]
-    .filter(([path, types]) => path.startsWith(COMPONENTS) && !types.some((type) => named.has(type)))
+    .filter(([path, types]) => COMPONENTS.test(path) && !types.some((type) => named.has(type)))
     .map(([path]) => basename(path))
     .sort();
   console.log(`Components with no entry in platforms.json: ${unnamed.join(", ") || "none"}`);

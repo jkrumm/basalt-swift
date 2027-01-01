@@ -3,7 +3,7 @@
 import { existsSync } from "node:fs";
 import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { componentsOf, galleryFaults } from "./src/components";
+import { packageComponents, galleryFaults } from "./src/components";
 import tools from "./package.json";
 
 const ROOT = join(import.meta.dir, "..");
@@ -13,7 +13,7 @@ const GALLERY = "__NAME__Kit/Sources/__NAME__UI/Gallery.swift";
 const SHARED = ["LICENSE", ".swiftlint.base.yml", ".swift-format"];
 const FRAMEWORKS = "/System/Library/Frameworks";
 const RESERVED = new Set([
-  "Any", "App", "AppDelegate", "AppWindow", "Basalt", "BasaltApp", "BasaltUI", "Item", "Protocol", "Self", "Session",
+  "Any", "App", "AppDelegate", "AppWindow", "Basalt", "BasaltApp", "BasaltCore", "BasaltUI", "Item", "Protocol", "Self", "Session",
   "Swift", "Testing", "Type", "View", "Window",
 ]);
 const USAGE =
@@ -68,7 +68,7 @@ async function validate(options: Options): Promise<void> {
     throw new Refusal(`${out} is not empty`);
   }
   if (options.gallery) {
-    const components = await componentsOf(join(ROOT, "Sources/BasaltUI/Components"));
+    const components = await packageComponents(ROOT);
     const faults = galleryFaults(components, await readFile(join(TEMPLATES, "gallery", GALLERY), "utf8"));
     if (faults.length > 0) throw new Refusal(`the gallery and Sources/BasaltUI/Components differ:\n  ${faults.join("\n  ")}`);
   }

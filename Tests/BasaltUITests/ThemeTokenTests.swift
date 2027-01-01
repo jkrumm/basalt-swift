@@ -1,6 +1,7 @@
 import SwiftUI
 import Testing
 
+@testable import BasaltCore
 @testable import BasaltUI
 
 /// The four sets of a color, by the name the export gives them.

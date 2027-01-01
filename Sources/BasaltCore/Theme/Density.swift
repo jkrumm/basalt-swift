@@ -13,7 +13,7 @@ public enum BasaltDensity: Sendable {
   }
 
   /// The one of two values this density takes.
-  func pick<Value>(touch: Value, desktop: Value) -> Value {
+  package func pick<Value>(touch: Value, desktop: Value) -> Value {
     switch self {
     case .desktop: desktop
     case .touch: touch
@@ -36,7 +36,9 @@ extension EnvironmentValues {
 
 extension View {
   /// The basalt role on touch, the system's Mac role on a desktop.
-  func densityFont(touch: Theme.TextRole, desktop: Theme.MacTextRole, weight: Font.Weight = .regular) -> some View {
+  package func densityFont(touch: Theme.TextRole, desktop: Theme.MacTextRole, weight: Font.Weight = .regular)
+    -> some View
+  {
     modifier(DensityFontModifier(touch: touch, desktop: desktop, weight: weight))
   }
 }

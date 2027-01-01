@@ -7,7 +7,7 @@ included:
   - Package.swift
 
 excluded:
-  - Sources/BasaltUI/Theme/BasaltTokens.generated.swift
+  - Sources/BasaltCore/Theme/BasaltTokens.generated.swift
 
 # Identifiers, coordinates, deltas and the spacing steps, which are public API: short because the domain names them so.
 identifier_name:

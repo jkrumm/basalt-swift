@@ -1,6 +1,7 @@
 import SwiftUI
 import Testing
 
+@testable import BasaltCore
 @testable import BasaltUI
 
 /// What the theme draws, read back from the pixels or from the resolved system color.

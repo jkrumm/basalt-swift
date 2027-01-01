@@ -34,6 +34,8 @@ export is filed on basalt-ui, never worked around here.
 - `tools/new.ts` makes a new Mac app from `tools/templates/`; what it makes belongs to that app and is never written again.
   A component needs an entry in the gallery template, or `make check` fails. `make starter-check` makes that app, runs its
   gate and draws every component; it builds for minutes, so it is no part of `make check`, and CI runs it as `starter`.
+- `BasaltCore` holds the theme and the status views for a small app: it gets no resource beyond its strings and depends on
+  nothing here. `BasaltUI` re-exports it, and shared internals between the two are `package`.
 - Views use `Theme`, not `BasaltTokens` or a literal. `Spacing.swift` is written by hand: the export has no such steps.
 - The floors are macOS 15 and iOS 26. Glass goes through `themeGlass` and `themeGlassButton`: `ThemeGlass.swift` is the
   only file that asks for the system version.

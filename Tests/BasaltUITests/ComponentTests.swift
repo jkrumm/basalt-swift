@@ -1,6 +1,7 @@
 import SwiftUI
 import Testing
 
+@testable import BasaltCore
 @testable import BasaltUI
 
 struct StatusColorTests {

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { readExport } from "./src/read";
 import { swiftOutput } from "./src/swift";
 
-const OUTPUT = "Sources/BasaltUI/Theme/BasaltTokens.generated.swift";
+const OUTPUT = "Sources/BasaltCore/Theme/BasaltTokens.generated.swift";
 const path = join(import.meta.dir, "..", OUTPUT);
 const built = swiftOutput(await readExport(join(import.meta.dir, "dtcg")));
 

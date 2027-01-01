@@ -40,6 +40,13 @@ export function componentsIn(source: string): string[] {
   return [...new Set([...types, ...modifiers])];
 }
 
+/** Where the package keeps its components, below its root. */
+export const COMPONENT_FOLDERS = ["Sources/BasaltCore/Components", "Sources/BasaltUI/Components"];
+
+export async function packageComponents(root: string): Promise<string[]> {
+  return (await Promise.all(COMPONENT_FOLDERS.map((folder) => componentsOf(join(root, folder))))).flat();
+}
+
 /** Every component under a folder. Throws on a file in which none is found: this reader would miss it silently. */
 export async function componentsOf(folder: string): Promise<string[]> {
   const found: string[] = [];

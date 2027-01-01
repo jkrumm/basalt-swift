@@ -3,7 +3,7 @@
 import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { componentsOf } from "./src/components";
+import { packageComponents } from "./src/components";
 
 const ROOT = join(import.meta.dir, "..");
 const PICTURES = join(ROOT, ".build/starter-snapshots");
@@ -27,7 +27,7 @@ try {
 
   // One light and one dark picture for each component, and none beside them.
   const drawn = (await readdir(PICTURES)).filter((file) => file.startsWith("gallery-") && file.endsWith(".png"));
-  const components = await componentsOf(join(ROOT, "Sources/BasaltUI/Components"));
+  const components = await packageComponents(ROOT);
   const missing = components
     .flatMap((name) => ["light", "dark"].map((look) => ({ name, look })))
     .filter(({ name, look }) => !drawn.some((file) => new RegExp(`^gallery-${name}-\\d+-${look}\\.png$`).test(file)));

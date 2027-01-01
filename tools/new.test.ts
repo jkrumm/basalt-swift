@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { componentsIn, componentsOf, galleryFaults } from "./src/components";
+import { componentsIn, galleryFaults, packageComponents } from "./src/components";
 
 const ROOT = join(import.meta.dir, "..");
 // The user's git config (signing, hooks, default branch) stays out of the temporary repositories.
@@ -45,7 +45,7 @@ beforeAll(async () => {
   git(root, "init", "-q", "--bare", "-b", "master", origin);
   git(root, "clone", "-q", origin, checkout);
   for (const path of [
-    "LICENSE", ".swiftlint.base.yml", ".swift-format", "Package.swift", "rules", "Sources/BasaltUI/Components",
+    "LICENSE", ".swiftlint.base.yml", ".swift-format", "Package.swift", "rules", "Sources/BasaltCore/Components", "Sources/BasaltUI/Components",
     "tools/new.ts", "tools/adopt.ts", "tools/src", "tools/templates", "tools/package.json",
   ]) {
     await mkdir(dirname(join(checkout, path)), { recursive: true });
@@ -160,7 +160,7 @@ describe("the gallery", () => {
   test("shows every component of BasaltUI", async () => {
     const gallery = await readFile(
       join(import.meta.dir, "templates/gallery/__NAME__Kit/Sources/__NAME__UI/Gallery.swift"), "utf8");
-    expect(galleryFaults(await componentsOf(join(ROOT, "Sources/BasaltUI/Components")), gallery)).toEqual([]);
+    expect(galleryFaults(await packageComponents(ROOT), gallery)).toEqual([]);
   });
 
   test("a component is a public view, style, layout or view modifier, and no value it takes", () => {

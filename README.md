@@ -17,6 +17,10 @@ targets: [
 ]
 ```
 
+### A small app: BasaltCore
+
+An app that needs only the theme and the two status views can link the smaller `BasaltCore` product and `import BasaltCore` for `Theme`, `StatusLabel` and `NoticeStrip`, without the other components, web island or chart page. A release build with one empty window and those three grew by 488 KB with `BasaltCore` and 2.3 MB with `BasaltUI` (macOS, Swift 6.4, `du -sk`). `BasaltUI` includes all of `BasaltCore`, so apps importing it see no change. `BasaltApp` depends on `BasaltUI`, so an app that links `BasaltApp` gets no saving from `BasaltCore`.
+
 ## Use
 
 Colours follow the appearance they are drawn in: light, dark, and both with increased contrast. `themeGlass` and `themeGlassButton` draw the system glass on macOS 26 and iOS 26; macOS 15 gets a flat panel with a hairline.

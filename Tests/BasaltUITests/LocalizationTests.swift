@@ -18,7 +18,7 @@ struct LocalizationTests {
 
   private struct Unit: Decodable { let state: String }
 
-  @Test("Every string of a catalog has a German translation", arguments: ["BasaltUI", "BasaltApp"])
+  @Test("Every string of a catalog has a German translation", arguments: ["BasaltCore", "BasaltUI", "BasaltApp"])
   func germanIsComplete(target: String) throws {
     let path = "../../Sources/\(target)/Resources/Localizable.xcstrings"
     let url = URL(filePath: path, relativeTo: URL(filePath: #filePath))
