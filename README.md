@@ -79,7 +79,7 @@ BasaltUI ships ready-made components that follow the platform's density, with sm
 - **Content**
   - `LabelChip`: kind of an item
   - `StatTile`: headline number
-  - `ElapsedTimerText`: running time
+  - `ElapsedTimerText`: running time, in the body role unless you set a font
 - **Screens**
   - `WhatsNewView`, `WhatsNewHistoryView`: release notes your app passes in
   - `ZoomableImageView`: pinch, drag, double-tap, share

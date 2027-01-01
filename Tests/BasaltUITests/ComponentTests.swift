@@ -83,6 +83,23 @@ struct StatusColorTests {
       #expect(drawnSize(text.themeFont(role), scale: 1.4).width > base.width * 1.2)
     }
 
+    @Test("A caller's font wins over the timer's body role", arguments: [BasaltDensity.desktop, .touch])
+    func timerFont(density: BasaltDensity) {
+      let start = Date(timeIntervalSince1970: 0)
+      let timer = ElapsedTimerText(start: start, frozenAt: start + 754).fixedSize()
+      let body: Font = density == .desktop ? .system(.body) : .system(size: Theme.TextRole.body.baseSize)
+      let plain = size(timer, density)
+      #expect(plain == size(timer.font(body), density))
+      for styled in [size(timer.font(.system(size: 40)), density), size(timer.themeFont(.display), density)] {
+        #expect(styled.width > plain.width)
+        #expect(styled.height > plain.height)
+      }
+      #expect(size(timer.macFont(.caption), density).width < plain.width)
+      // The digits stay one width in the caller's font: 11:11 takes the room of 12:34.
+      let narrow = ElapsedTimerText(start: start, frozenAt: start + 671).fixedSize()
+      #expect(size(narrow.font(.system(size: 40)), density) == size(timer.font(.system(size: 40)), density))
+    }
+
     @Test("A label and a strip take room at both densities", arguments: [BasaltDensity.desktop, .touch])
     func drawn(density: BasaltDensity) {
       for kind in StatusKind.allCases {
