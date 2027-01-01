@@ -8,12 +8,12 @@ SWIFT_JOBS ?= 4
 # On a host with the factory a heavy step waits for one of its slots (--mac: it needs macOS); elsewhere it runs bare.
 slot = $(if $(shell command -v factory 2>/dev/null),factory slot run --mac --name "basalt-swift $(1)" --,)
 
-.PHONY: help check install drift check-tools lint build build-ios test tokens format
+.PHONY: help check install drift check-tools check-web web-build web-install lint build build-ios test tokens format
 
 help: ## print the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-check: drift check-tools lint build build-ios test ## the whole gate, and what CI runs
+check: drift check-tools check-web lint build build-ios test ## the whole gate, and what CI runs
 
 install:
 	cd tools && bun install --frozen-lockfile
@@ -24,6 +24,16 @@ drift: install ## the committed export is the pinned basalt-ui's, and the Swift 
 
 check-tools: install ## types and tests of the token generator
 	cd tools && bun check --no-script && bun test
+
+web-install:
+	cd web && bun install --frozen-lockfile
+
+check-web: web-install ## the chart page: types, tests, and the committed build is what web/ builds, in budget
+	cd web && bun check --no-script && bun test
+	cd web && bun scripts/build.ts --check
+
+web-build: web-install ## build the chart page into Sources/BasaltUI/Resources/Chart
+	cd web && bun scripts/build.ts
 
 lint: install ## swift format, SwiftLint and the shared standard, every finding is an error
 	swift format lint --strict -r $(SWIFT_FILES)

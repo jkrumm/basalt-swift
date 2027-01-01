@@ -1,0 +1,52 @@
+/* After basalt-ui's tokens.css, which picks scheme and contrast by `data-theme` and `data-contrast` on <html>. */
+
+/* The system font, as the app around the page draws. */
+:root {
+  --basalt-font-sans: -apple-system, system-ui, sans-serif;
+  --basalt-surface: var(--basalt-canvas);
+}
+
+html,
+body {
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--basalt-ink);
+  font-family: var(--basalt-font-sans);
+  font-size: var(--basalt-text-sm);
+  -webkit-text-size-adjust: 100%;
+}
+
+#root {
+  display: flow-root;
+}
+
+.chart {
+  margin: 0;
+  /* A vertical drag that starts on the chart scrolls the view around the page. */
+  touch-action: pan-y;
+}
+
+.chart figcaption {
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* basalt-ui caps a chart at 45svh on touch; this page is as tall as its content, so there is no viewport to fit. */
+.chart [data-basalt-box] > div {
+  max-height: none;
+}
+
+/* The chart engine writes these as a `style` attribute through innerHTML, which the policy refuses. */
+.basalt-chart svg {
+  display: block;
+  overflow: visible;
+}
+
+.notice {
+  margin: 0;
+  color: var(--basalt-ink-muted);
+}

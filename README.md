@@ -1,6 +1,6 @@
 # basalt-swift
 
-basalt-swift is one Swift package that gives an iPhone or Mac app the basalt look: import `BasaltUI` and take colours, type sizes, spacing and glass from `Theme`. It is generated from the tokens of [basalt-ui](https://github.com/jkrumm/basalt-ui) and built on Apple's own controls. It holds the theme, a set of components, a text view for documents and a sandboxed web island.
+basalt-swift is one Swift package that gives an iPhone or Mac app the basalt look: import `BasaltUI` and take colours, type sizes, spacing and glass from `Theme`. It is generated from the tokens of [basalt-ui](https://github.com/jkrumm/basalt-ui) and built on Apple's own controls. It holds the theme, a set of components, a text view for documents, a sandboxed web island and charts.
 
 For your agent: add basalt-swift, `import BasaltUI`, style with `Theme`.
 
@@ -152,6 +152,19 @@ struct SpeedRow: View {
     }
   }
 }
+```
+
+## Charts
+
+`ChartView` shows a line or bar chart, drawn by basalt-ui, inside your SwiftUI app on macOS 26 and iOS 26.
+
+Build a `ChartPayload`: `.line` or `.bar`, title, unit, and named series of points (`x` label string, `y` number or `nil`). A `nil` y or missing label is a gap. The chart is as tall as its content, follows light, dark and increased contrast, and loads nothing from the network. Its web sandbox keeps snapshot pictures blank.
+
+```swift
+ChartView(
+  ChartPayload(
+    kind: .line, title: "Jobs per day", unit: "jobs",
+    series: [.init(name: "Done", points: [.init(x: "Mon", y: 4), .init(x: "Tue", y: nil)])]))
 ```
 
 ## Web island

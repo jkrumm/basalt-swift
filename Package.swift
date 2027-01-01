@@ -14,7 +14,10 @@ let package = Package(
     .library(name: "BasaltUITesting", targets: ["BasaltUITesting"]),
   ],
   targets: [
-    .target(name: "BasaltUI", resources: [.process("Resources")], swiftSettings: strict),
+    // Chart is the built page of web/, a folder of its own in the bundle.
+    .target(
+      name: "BasaltUI", resources: [.process("Resources/Localizable.xcstrings"), .copy("Resources/Chart")],
+      swiftSettings: strict),
     // What an app does around its views: login item, windows and Dock icon, Keychain, saving a value.
     .target(
       name: "BasaltApp", dependencies: ["BasaltUI"], resources: [.process("Resources")], swiftSettings: strict),
@@ -22,8 +25,8 @@ let package = Package(
     // the snapshot build links them.
     .target(name: "BasaltUITesting", dependencies: ["BasaltUI"], swiftSettings: strict),
     .testTarget(
-      name: "BasaltUITests", dependencies: ["BasaltUI", "BasaltUITesting"], resources: [.copy("Fixtures/WebIsland")],
-      swiftSettings: strict),
+      name: "BasaltUITests", dependencies: ["BasaltUI", "BasaltUITesting"],
+      resources: [.copy("Fixtures/WebIsland"), .copy("Fixtures/Chart")], swiftSettings: strict),
     .testTarget(name: "BasaltAppTests", dependencies: ["BasaltApp", "BasaltUITesting"], swiftSettings: strict),
     .testTarget(
       name: "BasaltUITestingTests", dependencies: ["BasaltUITesting", "BasaltUI", "BasaltApp"], swiftSettings: strict),

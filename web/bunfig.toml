@@ -1,0 +1,4 @@
+[install]
+exact = true
+# First-party package of the same owner: exempt from a release-age hold. No other package is.
+minimumReleaseAgeExcludes = ["basalt-ui"]

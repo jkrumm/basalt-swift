@@ -14,12 +14,14 @@ export is filed on basalt-ui, never worked around here.
 - A lint excuse is one line with its reason: `// swiftlint:disable:next <rule> - <reason>`.
 - A suite that watches frames or keyboard focus, or waits with a limit, is named in `TIMED_TESTS` (Makefile): it runs alone.
 - CI's Xcode is older than a current Mac's: an API newer than its SDK breaks there first.
-- To take a newer basalt-ui, change the pin in `tools/package.json`, run `bun install` there, then `make tokens`, which
-  rewrites `tools/dtcg/` and `BasaltTokens.generated.swift`.
+- To take a newer basalt-ui, change the pin in `tools/package.json` and `web/package.json`, run `bun install` in both, then
+  `make tokens`, which rewrites `tools/dtcg/` and `BasaltTokens.generated.swift`, and `make web-build`.
 - A document, long text to read, is `DocumentText`: one text view, so a selection runs across its blocks. It parses no markdown.
 - `Web/` is the one web view. A page comes only from a `WebIslandPageSource` with its policy, the bridge runs in its own
   content world, and the island knows no payload type: what an app needs goes through root values, bridge scripts and messages.
   Its page tests run on the Mac only.
+- `web/` is the source of `ChartView`'s page; its build is committed in `Resources/Chart` (`make web-build` writes it, `make check`
+  fails on drift and above 1.5 MB gzip). `web/src/payload.ts` and `ChartPayload` change together, with the shared fixture.
 - `BasaltApp` holds what several apps write around their views: login item, windows and Dock icon, Keychain, saving one
   value (`LatestWrite`). No updater and no
   hotkey recorder: apps have them from libraries. The login item, `NSApp` and the Keychain each sit behind a port, and no test
