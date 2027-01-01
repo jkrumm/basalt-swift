@@ -38,6 +38,8 @@
         if size.width < minimumSide || size.height < minimumSide { found(.tooSmall) }
         return
       }
+      // A scroll bar's arrows, pages and thumb are the system's, and shown only with "always show scroll bars".
+      if role == .scrollBar { return }
       for child in children(of: element) { walk(child) }
     }
     if let content = hosted.window.contentView { walk(content) }
