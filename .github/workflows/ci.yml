@@ -5,6 +5,10 @@ on:
     branches: [master] # work lands here directly
   pull_request:
     branches: [master]
+  # Both run starter-ios alone, whatever changed: a push runs it only for the paths basalt-changed.json lists.
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,6 +21,7 @@ concurrency:
 jobs:
   # A change of prose alone takes no Mac. When this job fails, check runs.
   select:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: { contents: read, actions: read }
@@ -42,7 +47,7 @@ jobs:
 
   check:
     needs: select
-    if: ${{ !cancelled() && (needs.select.result != 'success' || needs.select.outputs.check != 'false') }}
+    if: ${{ !cancelled() && needs.select.result != 'skipped' && (needs.select.result != 'success' || needs.select.outputs.check != 'false') }}
     runs-on: macos-26 # pinned image; macos-latest drifts
     timeout-minutes: 20
     steps:
@@ -63,7 +68,7 @@ jobs:
   # and its gallery draws every component.
   starter:
     needs: select
-    if: ${{ !cancelled() && (needs.select.result != 'success' || needs.select.outputs.starter != 'false') }}
+    if: ${{ !cancelled() && needs.select.result != 'skipped' && (needs.select.result != 'success' || needs.select.outputs.starter != 'false') }}
     runs-on: macos-26
     timeout-minutes: 30
     steps:

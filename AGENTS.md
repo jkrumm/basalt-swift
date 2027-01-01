@@ -39,7 +39,9 @@ export is filed on basalt-ui, never worked around here.
 - `make starter-check` makes that app, runs its gate and draws every component; `PLATFORM=ios` does it for the iPhone, on
   an existing simulator. It builds for minutes, so it is no part of `make check`, and CI runs it as `starter` and
   `starter-ios`. The pictures stay in `.build/starter-snapshots/`.
-- A test of the iPhone side of `BasaltUITesting` stands under `#if os(iOS)` in `Tests/BasaltUITestingTests` and in
+- CI runs `starter-ios` on a push only for the paths `basalt-changed.json` names for it (the iPhone starter and its
+  harness, not the package's other sources), and once a day for everything else.
+- A test of the iPhone side of `BasaltUITesting` is named `Phone…`, stands under `#if os(iOS)` in `Tests/BasaltUITestingTests` and in
   `PHONE_TESTS` of `tools/starter-check.ts`, which runs it inside the app it makes.
 - `BasaltCore` holds the theme and the status views for a small app: it gets no resource beyond its strings and depends on
   nothing here. `BasaltApp` depends on it and never on `BasaltUI`.

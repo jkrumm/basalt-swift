@@ -9,9 +9,12 @@
     },
     "starter-ios": {
       "reads": [
-        "tools/", "Sources/", "Tests/BasaltUITestingTests/", "Package.swift", "Makefile", "LICENSE",
-        ".swiftlint.base.yml", ".swift-format", ".github/workflows/ci.yml", "basalt-changed.json"
-      ]
+        "tools/starter-check.ts", "tools/new.ts", "tools/src/", "tools/package.json", "tools/bun.lock",
+        "tools/templates/ios/", "tools/templates/shared/", "tools/templates/gallery/", "Sources/BasaltUITesting/",
+        "Tests/BasaltUITestingTests/Phone*", "Package.swift", "Makefile", "LICENSE", ".swiftlint.base.yml",
+        ".swift-format", ".github/workflows/ci.yml", "basalt-changed.json"
+      ],
+      "ignore": ["*.md"]
     }
   }
 }
