@@ -16,6 +16,7 @@ export is filed on basalt-ui, never worked around here.
 - CI's Xcode is older than a current Mac's: an API newer than its SDK breaks there first.
 - To take a newer basalt-ui, change the pin in `tools/package.json` and `web/package.json`, run `bun install` in both, then
   `make tokens`, which rewrites `tools/dtcg/` and `BasaltTokens.generated.swift`, and `make web-build`.
+- A renamed or removed part is changed in basalt-ui's `platforms.json` too: `tools/platforms.test.ts` fails on a name it lacks.
 - A document, long text to read, is `DocumentText`: one text view, so a selection runs across its blocks. It parses no markdown.
 - `Web/` is the one web view. A page comes only from a `WebIslandPageSource` with its policy, the bridge runs in its own
   content world, and the island knows no payload type: what an app needs goes through root values, bridge scripts and messages.

@@ -1,5 +1,5 @@
 // GENERATED FILE. DO NOT EDIT: `make tokens` writes it, `make check` fails when it is stale.
-// Source: basalt-ui 3.88.0 — `basalt-ui tokens:css --format dtcg`
+// Source: basalt-ui 3.89.0 — `basalt-ui tokens:css --format dtcg`
 // swift-format-ignore-file
 
 /// The basalt-ui tokens. One rem is 16 points; colors are sRGB in light, dark and both with increased contrast.
