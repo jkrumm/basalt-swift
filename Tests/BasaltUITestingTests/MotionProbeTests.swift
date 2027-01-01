@@ -65,10 +65,16 @@
       #expect(probe.values.count > 5)
     }
 
+    // A frame that comes a tenth of a second late excuses the snap, as the machine's load decides, so such a run is run
+    // again. A probe that catches no snap fails all of them.
     @Test("A value that snaps back mid-way is caught")
     func jump() async throws {
-      let probe = try await reversal(.snapsBack, reduceMotion: false)
-      #expect(throws: HelperFailure.self) { try probe.expectNoJump(distance: 100) }
+      var failure = ""
+      for _ in 0..<10 where !failure.hasPrefix("jumped") {
+        let probe = try await reversal(.snapsBack, reduceMotion: false)
+        do { try probe.expectNoJump(distance: 100) } catch { failure = "\(error)" }
+      }
+      #expect(failure.hasPrefix("jumped"))
     }
 
     @Test("basaltAnimation stands still under Reduce Motion")

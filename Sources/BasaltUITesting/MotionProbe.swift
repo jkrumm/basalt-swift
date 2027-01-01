@@ -32,7 +32,7 @@ public final class MotionProbe: Sendable {
   }
 
   /// Fails when the value moved further between two frames than motion does: more than a third of `distance`, or after a
-  /// late frame more than ten times the distance a second.
+  /// late frame more than ten times the distance a second. So a busy machine can hide a jump behind a late frame.
   ///
   /// - Parameter distance: how far the change under test moves the value.
   public func expectNoJump(distance: Double) throws {
