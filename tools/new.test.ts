@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { componentsIn, galleryFaults, packageComponents } from "./src/components";
+import { componentsIn, galleryFaults, macOnlyBody, packageComponents } from "./src/components";
 
 const ROOT = join(import.meta.dir, "..");
 // The user's git config (signing, hooks, default branch) stays out of the temporary repositories.
@@ -216,6 +216,15 @@ extension View {
 }
 `;
     expect(componentsIn(source)).toEqual(["Strip", "Bold", "Later", "card"]);
+  });
+
+  test("a file that is Mac only as a whole is read, and left out for the iPhone", async () => {
+    const source = "#if os(macOS)\n  public struct Tip: View {\n  }\n#endif\n";
+    expect(componentsIn(macOnlyBody(source) ?? "")).toEqual(["Tip"]);
+    expect(macOnlyBody("public struct Row: View {\n}\n")).toBeUndefined();
+    const everywhere = await packageComponents(ROOT, "ios");
+    expect(everywhere).not.toContain("macTooltip");
+    expect(await packageComponents(ROOT, "mac")).toContain("macTooltip");
   });
 
   test("names what is missing, unknown and double", () => {

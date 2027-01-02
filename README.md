@@ -6,7 +6,7 @@ For your agent: add basalt-swift, `import BasaltUI`, style with `Theme`.
 
 ## Install
 
-Needs Swift 6.2, macOS 15 or iOS 26. There are no release tags yet, so pin a commit (its revision).
+Needs Swift 6.2, macOS 15 or iOS 26. Releases are tagged; pin the commit (revision) of the one you want.
 
 ```swift
 dependencies: [
@@ -19,7 +19,7 @@ targets: [
 
 ### A small app: BasaltCore
 
-An app that needs only the theme and the two status views can link the smaller `BasaltCore` product and `import BasaltCore` for `Theme`, `StatusLabel` and `NoticeStrip`, without the other components, web island or chart page. A release build with one empty window and those three grew by 488 KB with `BasaltCore` and 2.3 MB with `BasaltUI` (macOS, Swift 6.4, `du -sk`). `BasaltUI` includes all of `BasaltCore`, so apps importing it see no change. `BasaltApp` depends on `BasaltCore` alone, so an app that links the two gets neither `BasaltUI` nor its chart page. It does not bring `BasaltUI` along: an app that imports it names that product itself.
+An app that needs only the theme, the two status views and the Mac tooltip can link the smaller `BasaltCore` product and `import BasaltCore` for `Theme`, `StatusLabel`, `NoticeStrip` and `macTooltip`, without the other components, web island or chart page. A release build with one empty window and `Theme`, `StatusLabel` and `NoticeStrip` grew by 488 KB with `BasaltCore` and 2.3 MB with `BasaltUI` (macOS, Swift 6.4, `du -sk`). `BasaltUI` includes all of `BasaltCore`, so apps importing it see no change. `BasaltApp` depends on `BasaltCore` alone, so an app that links the two gets neither `BasaltUI` nor its chart page. It does not bring `BasaltUI` along: an app that imports it names that product itself.
 
 ### Long text: BasaltDocument
 
@@ -61,6 +61,16 @@ NoticeStrip(.bad, "The server is not reachable", dismiss: { hidden = true }) {
 ```
 
 `.environment(\.basaltDensity, .touch)` overrides the platform's density. On a Mac, `.environment(\.macTextScale, 1.25)` makes the text of `macFont` and `themeFont` larger, for an app that offers its own text sizes. `Theme.Motion.selection` with `basaltAnimation(_:value:)`, or with `withBasaltAnimation` for a change made by an action, stands still under Reduce Motion. Both take nil while a scene has to stand still.
+
+## Tooltips on the Mac
+
+`.macTooltip` gives a Mac app's icon button a tooltip that says what it does: a title, one sentence, the key as a keycap and, while the control is disabled, the reason. It is in the `BasaltCore` product, Mac only. Use it instead of `.help`, never both; the same text is the accessibility hint. Put it after `.disabled`, so a disabled control still says why. It appears after 0.4 s, or at once on keyboard focus, and closes on click, scroll or key.
+
+```swift
+Button("New memo", systemImage: "square.and.pencil", action: create)
+  .labelStyle(.iconOnly)
+  .macTooltip(MacTooltip("New memo", "Opens an empty memo", shortcut: "⌘N"))
+```
 
 ## Components
 

@@ -43,17 +43,28 @@ export function componentsIn(source: string): string[] {
 /** Where the package keeps its components, below its root. */
 export const COMPONENT_FOLDERS = ["Sources/BasaltCore/Components", "Sources/BasaltUI/Components"];
 
-export async function packageComponents(root: string): Promise<string[]> {
-  return (await Promise.all(COMPONENT_FOLDERS.map((folder) => componentsOf(join(root, folder))))).flat();
+export async function packageComponents(root: string, platform?: "mac" | "ios"): Promise<string[]> {
+  return (await Promise.all(COMPONENT_FOLDERS.map((folder) => componentsOf(join(root, folder), platform)))).flat();
 }
 
-/** Every component under a folder. Throws on a file in which none is found: this reader would miss it silently. */
-export async function componentsOf(folder: string): Promise<string[]> {
+/** The inside of a file that stands in `#if os(macOS)` as a whole, without swift format's indent; else undefined. */
+export function macOnlyBody(source: string): string | undefined {
+  const body = /^#if os\(macOS\)\n([\s\S]*)\n#endif\n?$/.exec(source)?.[1];
+  return body?.replace(/^ {2}/gm, "");
+}
+
+/**
+ * Every component under a folder, without the Mac's own for the iPhone. Throws on a file in which none is found: this
+ * reader would miss it silently.
+ */
+export async function componentsOf(folder: string, platform?: "mac" | "ios"): Promise<string[]> {
   const found: string[] = [];
   for (const file of await swiftFiles(folder)) {
-    const names = componentsIn(await readFile(join(folder, file), "utf8"));
+    const source = await readFile(join(folder, file), "utf8");
+    const macOnly = macOnlyBody(source);
+    const names = componentsIn(macOnly ?? source);
     if (names.length === 0) throw new Error(`${file} declares no component that tools/src/components.ts can read`);
-    found.push(...names);
+    if (platform !== "ios" || macOnly === undefined) found.push(...names);
   }
   return found;
 }

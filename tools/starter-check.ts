@@ -45,7 +45,7 @@ try {
 
   // One picture in each look for each component, and none beside them.
   const drawn = (await readdir(PICTURES)).filter((file) => file.startsWith("gallery-") && file.endsWith(".png"));
-  const components = await packageComponents(ROOT);
+  const components = await packageComponents(ROOT, platform);
   const missing = components
     .flatMap((name) => LOOKS[platform].map((look) => ({ name, look })))
     .filter(({ name, look }) => !drawn.some((file) => new RegExp(`^gallery-${name}-${look}\\.png$`).test(file)));

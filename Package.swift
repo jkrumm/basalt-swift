@@ -17,7 +17,7 @@ let package = Package(
     .library(name: "BasaltUITesting", targets: ["BasaltUITesting"]),
   ],
   targets: [
-    // The theme and the status views, without the chart page: what a small app links.
+    // The theme, the status views and the Mac tooltip, without the chart page: what a small app links.
     .target(name: "BasaltCore", resources: [.process("Resources/Localizable.xcstrings")], swiftSettings: strict),
     // DocumentText. Not in BasaltCore: the linker keeps its text view in an app that never shows one.
     .target(name: "BasaltDocument", dependencies: ["BasaltCore"], swiftSettings: strict),

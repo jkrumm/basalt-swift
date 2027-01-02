@@ -45,6 +45,29 @@ public enum Gallery {
       GalleryEntry("ComposerField") {
         ComposerField(text: .constant(""), placeholder: "Write a message").frame(height: 60)
       },
+      // __IF_MAC__
+      GalleryEntry("macTooltip") {
+        HStack {
+          Button("New item", systemImage: "square.and.pencil") {}
+            .labelStyle(.iconOnly)
+            .macTooltip(MacTooltip("New item", "Opens an empty item", shortcut: "⌘N"))
+          Button("Delete", systemImage: "trash") {}
+            .labelStyle(.iconOnly)
+            .disabled(true)
+            .macTooltip(MacTooltip("Delete", "Removes the item", disabledBecause: "Select an item first."))
+        }
+      },
+      GalleryEntry("MacTooltipView") {
+        MacTooltipView(MacTooltip("Details", "Shows what is known about the item"))
+        MacTooltipView(MacTooltip("New item", "Opens an empty item", shortcut: "⌘N"))
+        MacTooltipView(MacTooltip("Delete", "Removes the item", disabledBecause: "Select an item first."))
+        MacTooltipView(
+          MacTooltip(
+            "Transkript kopieren",
+            "Kopiert das gesamte Transkript, auch jede später angehängte Aufnahme, als Text in die Zwischenablage.",
+            shortcut: "⇧⌘C"))
+      },
+      // __END__
     ]
   }
 

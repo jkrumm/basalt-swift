@@ -43,7 +43,7 @@ export is filed on basalt-ui, never worked around here.
   harness, not the package's other sources), and once a day for everything else.
 - A test of the iPhone side of `BasaltUITesting` is named `Phone…`, stands under `#if os(iOS)` in `Tests/BasaltUITestingTests` and in
   `PHONE_TESTS` of `tools/starter-check.ts`, which runs it inside the app it makes.
-- `BasaltCore` holds the theme and the status views for a small app: it gets no resource beyond its strings and depends on
+- `BasaltCore` holds the theme, the status views and the Mac tooltip for a small app: it gets no resource beyond its strings and depends on
   nothing here. `BasaltApp` depends on it and never on `BasaltUI`.
   `DocumentText` is the target `BasaltDocument`, on `BasaltCore` alone: in `BasaltCore` its text view would stay in every
   small app. `BasaltUI` re-exports both, and shared internals between the two are `package`.

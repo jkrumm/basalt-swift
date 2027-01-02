@@ -29,6 +29,7 @@ library. `HostedView`, which most of them need, and everything that takes one is
 | Rule | Check |
 |-|-|
 | Every actionable element has a name. | `accessibilityFindings(in:)` |
+| A button that shows only an icon on the Mac has `.macTooltip`, never `.help` beside it, and keeps its own label. | no check |
 | A hit target is at least 24 pt on the Mac. | `accessibilityFindings(in:)` |
 | A hit target is at least 44 pt on the iPhone. | no check |
 
